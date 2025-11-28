@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💻 System-1 Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Scanlines Effect */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 0, 0.05) 0px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            animation: scanMove 8s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 0, 0.02) 25%, rgba(0, 255, 0, 0.02) 26%, transparent 27%),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 0, 0.02) 25%, rgba(0, 255, 0, 0.02) 26%, transparent 27%);
+            background-size: 50px 50px;
+        }
+
+        .terminal-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #0f0;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.5), inset 0 0 50px rgba(0, 255, 0, 0.1);
+            padding: 2rem;
+        }
+
+        /* Terminal Header */
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #0f0;
+        }
+
+        .terminal-title {
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #0f0;
+            box-shadow: 0 0 10px #0f0;
+            animation: dotBlink 2s ease-in-out infinite;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes dotBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Terminal Output */
+        .terminal-output {
+            min-height: 200px;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .output-line {
+            margin: 0.5rem 0;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .prompt {
+            color: #0ff;
+        }
+
+        .error {
+            color: #f00;
+            text-shadow: 0 0 10px #f00;
+        }
+
+        .success {
+            color: #0f0;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .warning {
+            color: #ff0;
+            text-shadow: 0 0 10px #ff0;
+        }
+
+        /* Code Input Area */
+        .code-input-section {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.2rem;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0f0;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            border-radius: 5px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .code-input:focus {
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            border-color: #0ff;
+        }
+
+        .code-input::placeholder {
+            color: rgba(0, 255, 0, 0.3);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            background: transparent;
+            border: 2px solid #0f0;
+            color: #0f0;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-clear {
+            border-color: #f00;
+            color: #f00;
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 0, 0, 0.2);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        /* Cursor Blink */
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: #0f0;
+            animation: cursorBlink 1s infinite;
+            margin-left: 5px;
+        }
+
+        @keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 255, 0, 0.3);
+            font-size: 0.9rem;
+            color: rgba(0, 255, 0, 0.7);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .terminal-container {
+                padding: 1rem;
+            }
+
+            .terminal-title {
+                font-size: 1.2rem;
+            }
+
+            .code-input {
+                font-size: 1rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="scanlines"></div>
+
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="terminal-title">💻 SYSTEM-1 TERMINAL</div>
+            <div class="terminal-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="terminal-output" id="output">
+            <div class="output-line prompt">[SYSTEM] Initializing terminal...</div>
+            <div class="output-line success">[SYSTEM] Terminal ready.</div>
+            <div class="output-line warning">[SYSTEM] Authentication required.</div>
+            <div class="output-line">[SYSTEM] Please enter access code below.</div>
+        </div>
+
+        <div class="code-input-section">
+            <div class="input-label">⌨️ ENTER ACCESS CODE:</div>
+            <input 
+                type="text" 
+                id="codeInput" 
+                class="code-input" 
+                placeholder="Type code here..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="button-group">
+            <button class="btn" onclick="submitCode()">
+                ✓ SUBMIT CODE
+            </button>
+            <button class="btn btn-clear" onclick="clearInput()">
+                ✗ CLEAR
+            </button>
+        </div>
+
+        <div class="status-bar">
+            <span>STATUS: <span id="status">AWAITING INPUT</span></span>
+            <span>ATTEMPTS: <span id="attempts">0</span></span>
+        </div>
+    </div>
+
+    <script>
+        const correctCode = "Yooo Kundan";
+        let attemptCount = 0;
+
+        // Focus input on load
+        window.onload = function() {
+            document.getElementById('codeInput').focus();
+        };
+
+        // Submit code function
+        function submitCode() {
+            const input = document.getElementById('codeInput');
+            const code = input.value;
+            const output = document.getElementById('output');
+            const statusEl = document.getElementById('status');
+            const attemptsEl = document.getElementById('attempts');
+
+            if (code.trim() === '') {
+                addOutput('[ERROR] Code cannot be empty!', 'error');
+                statusEl.textContent = 'ERROR';
+                return;
+            }
+
+            attemptCount++;
+            attemptsEl.textContent = attemptCount;
+
+            addOutput(`[USER] Entered: "${code}"`, 'prompt');
+            addOutput('[SYSTEM] Verifying code...', 'warning');
+
+            setTimeout(() => {
+                if (code === correctCode) {
+                    // Correct code
+                    addOutput('[SYSTEM] ✓ CODE ACCEPTED!', 'success');
+                    addOutput('[SYSTEM] Access granted. Welcome, Kundan!', 'success');
+                    addOutput('[SYSTEM] Initializing secure connection...', 'success');
+                    statusEl.textContent = 'ACCESS GRANTED';
+                    statusEl.style.color = '#0f0';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'kundan.html';
+                    }, 1000);
+                } else {
+                    // Wrong code
+                    addOutput('[SYSTEM] ✗ CODE REJECTED!', 'error');
+                    addOutput('[SYSTEM] Access denied. Try again.', 'error');
+                    statusEl.textContent = 'ACCESS DENIED';
+                    statusEl.style.color = '#f00';
+                    
+                    setTimeout(() => {
+                        statusEl.textContent = 'AWAITING INPUT';
+                        statusEl.style.color = '';
+                    }, 2000);
+                }
+            }, 1500);
+
+            input.value = '';
+        }
+
+        // Clear input function
+        function clearInput() {
+            document.getElementById('codeInput').value = '';
+            document.getElementById('codeInput').focus();
+            addOutput('[SYSTEM] Input cleared.', 'warning');
+        }
+
+        // Add output line
+        function addOutput(text, className = '') {
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.className = 'output-line ' + className;
+            line.textContent = text;
+            output.appendChild(line);
+            
+            // Auto scroll to bottom
+            output.scrollTop = output.scrollHeight;
+            
+            // Keep only last 15 lines
+            const lines = output.querySelectorAll('.output-line');
+            if (lines.length > 15) {
+                lines[0].remove();
+            }
+        }
+
+        // Enter key to submit
+        document.getElementById('codeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitCode();
+            }
+        });
+
+        // Typing sound effect (visual feedback)
+        document.getElementById('codeInput').addEventListener('input', function() {
+            this.style.boxShadow = '0 0 30px rgba(0, 255, 0, 0.8)';
+            setTimeout(() => {
+                this.style.boxShadow = '0 0 20px rgba(0, 255, 0, 0.5)';
+            }, 100);
+        });
+
+        console.log('%c💻 SYSTEM-1 TERMINAL ONLINE 💻', 'color: #0f0; font-size: 20px; font-weight: bold;');
+        console.log('%cAccess Code: "Yooo Kundan"', 'color: #0f0; font-size: 14px;');
+    </script>
+</body>
+</html>

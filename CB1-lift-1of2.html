@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 VIP ACCESS ONLY</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #ffd700;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.1), transparent 70%);
+            animation: bgPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Hexagon Pattern */
+        .hex-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(30deg, rgba(255, 215, 0, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(255, 215, 0, 0.05) 87.5%, rgba(255, 215, 0, 0.05)),
+                linear-gradient(150deg, rgba(255, 215, 0, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(255, 215, 0, 0.05) 87.5%, rgba(255, 215, 0, 0.05)),
+                linear-gradient(30deg, rgba(255, 215, 0, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(255, 215, 0, 0.05) 87.5%, rgba(255, 215, 0, 0.05)),
+                linear-gradient(150deg, rgba(255, 215, 0, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(255, 215, 0, 0.05) 87.5%, rgba(255, 215, 0, 0.05));
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px;
+            animation: hexMove 20s linear infinite;
+        }
+
+        @keyframes hexMove {
+            0% { background-position: 0 0, 0 0, 40px 70px, 40px 70px; }
+            100% { background-position: 0 140px, 0 140px, 40px 210px, 40px 210px; }
+        }
+
+        /* VIP Container */
+        .vip-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 700px;
+            padding: 4rem 3rem;
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #ffd700;
+            border-radius: 20px;
+            box-shadow: 
+                0 0 60px rgba(255, 215, 0, 0.6),
+                inset 0 0 60px rgba(255, 215, 0, 0.1);
+            animation: containerGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes containerGlow {
+            0%, 100% { 
+                box-shadow: 0 0 60px rgba(255, 215, 0, 0.6), inset 0 0 60px rgba(255, 215, 0, 0.1);
+                border-color: #ffd700;
+            }
+            50% { 
+                box-shadow: 0 0 100px rgba(255, 215, 0, 0.9), inset 0 0 100px rgba(255, 215, 0, 0.2);
+                border-color: #ffed4e;
+            }
+        }
+
+        /* Lock Icon */
+        .lock-icon {
+            font-size: 6rem;
+            margin-bottom: 1.5rem;
+            animation: lockShake 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px #ffd700);
+        }
+
+        @keyframes lockShake {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(-5deg); }
+            20%, 40% { transform: rotate(5deg); }
+            50% { transform: rotate(0deg); }
+        }
+
+        /* Title */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 
+                0 0 20px #ffd700,
+                0 0 40px #ffd700,
+                0 0 60px #ffd700;
+            animation: titleGlow 2s ease-in-out infinite;
+            letter-spacing: 4px;
+            line-height: 1.4;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 0 0 20px #ffd700, 0 0 40px #ffd700, 0 0 60px #ffd700;
+            }
+            50% { 
+                text-shadow: 0 0 30px #ffd700, 0 0 60px #ffd700, 0 0 90px #ffd700;
+            }
+        }
+
+        /* VIP Badge */
+        .vip-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+            color: #000;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin: 2rem 0;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            animation: badgePulse 2s ease-in-out infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Access Denied Message */
+        .denied-message {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .denied-message p {
+            margin: 1rem 0;
+            color: #ffed4e;
+        }
+
+        /* Warning Lines */
+        .warning-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            color: #ff6b6b;
+            font-size: 1rem;
+        }
+
+        .warning-icon {
+            font-size: 1.5rem;
+            animation: warningBlink 1s ease-in-out infinite;
+        }
+
+        @keyframes warningBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Go Down Button */
+        .go-down-btn {
+            position: relative;
+            padding: 1.5rem 3rem;
+            font-size: 1.2rem;
+            background: transparent;
+            border: 3px solid #ffd700;
+            color: #ffd700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            margin-top: 2rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .go-down-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .go-down-btn:hover::before {
+            left: 100%;
+        }
+
+        .go-down-btn:hover {
+            background: #ffd700;
+            color: #000;
+            box-shadow: 0 0 40px #ffd700, 0 0 80px #ffd700;
+            transform: scale(1.05);
+        }
+
+        .go-down-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ffd700;
+            animation: particleFloat 20s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(50px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 215, 0, 0.03) 0px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            animation: scanMove 8s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #ffd700;
+        }
+
+        .corner.top-left {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner.top-right {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner.bottom-left {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner.bottom-right {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Security Level Bars */
+        .security-bars {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+
+        .security-bar {
+            width: 40px;
+            height: 8px;
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .security-bar::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ffd700;
+            animation: barFill 2s ease-in-out infinite;
+        }
+
+        .security-bar:nth-child(2)::after {
+            animation-delay: 0.2s;
+        }
+
+        .security-bar:nth-child(3)::after {
+            animation-delay: 0.4s;
+        }
+
+        .security-bar:nth-child(4)::after {
+            animation-delay: 0.6s;
+        }
+
+        .security-bar:nth-child(5)::after {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes barFill {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .vip-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .lock-icon {
+                font-size: 4rem;
+            }
+
+            .go-down-btn {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="hex-pattern"></div>
+    <div class="scanlines"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="vip-container">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="lock-icon">🔒</div>
+        <h1>RESTRICTED AREA</h1>
+        
+        <div class="vip-badge">⭐ VIP ACCESS REQUIRED ⭐</div>
+
+        <div class="denied-message">
+            <p><strong>NOTHING TO SEE HERE</strong></p>
+            <p>Unless You Are a VIP Member</p>
+            
+            <div class="warning-line">
+                <span class="warning-icon">⚠️</span>
+                <span>UNAUTHORIZED ACCESS PROHIBITED</span>
+                <span class="warning-icon">⚠️</span>
+            </div>
+        </div>
+
+        <div class="security-bars">
+            <div class="security-bar"></div>
+            <div class="security-bar"></div>
+            <div class="security-bar"></div>
+            <div class="security-bar"></div>
+            <div class="security-bar"></div>
+        </div>
+
+        <p style="color: #aaa; font-size: 0.9rem; margin: 1.5rem 0;">
+            Security Level: <span style="color: #ffd700; font-weight: bold;">MAXIMUM</span>
+        </p>
+
+        <a href="#" onclick="history.back()" class="go-down-btn">
+            ⬇️ GO DOWN ⬇️
+        </a>
+
+        <p style="color: #666; font-size: 0.8rem; margin-top: 2rem; font-style: italic;">
+            Contact administration for VIP membership
+        </p>
+    </div>
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (Math.random() * 15 + 15) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Random security check messages
+        const securityMessages = [
+            '🔐 Security scan in progress...',
+            '👁️ Monitoring active...',
+            '🛡️ Defense systems online...',
+            '⚡ Quantum encryption active...'
+        ];
+
+        let messageIndex = 0;
+        setInterval(() => {
+            console.log('%c' + securityMessages[messageIndex], 'color: #ffd700; font-size: 14px; font-weight: bold;');
+            messageIndex = (messageIndex + 1) % securityMessages.length;
+        }, 5000);
+
+        // Initial message
+        console.log('%c🔒 VIP AREA - ACCESS DENIED 🔒', 'color: #ffd700; font-size: 20px; font-weight: bold; text-shadow: 0 0 10px #ffd700;');
+    </script>
+</body>
+</html>

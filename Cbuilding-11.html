@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITY-1 | Teleportation Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00d4ff, #5b9bd5, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            margin-bottom: 10px;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            color: #b0c4de;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .city-view {
+            position: relative;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .city-view img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .city-view:hover img {
+            transform: scale(1.02);
+        }
+
+        .teleport-panel {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 900px;
+            overflow-y: auto;
+        }
+
+        .teleport-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .teleport-panel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .teleport-panel::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00d4ff, #5b9bd5);
+            border-radius: 10px;
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .button-group {
+            margin-bottom: 25px;
+        }
+
+        .button-group-title {
+            font-size: 0.9rem;
+            color: #b0c4de;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            padding-left: 5px;
+        }
+
+        .teleport-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .teleport-btn {
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(91, 155, 213, 0.2));
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            text-transform: capitalize;
+        }
+
+        .teleport-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .teleport-btn:hover::before {
+            left: 100%;
+        }
+
+        .teleport-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.4), rgba(91, 155, 213, 0.4));
+            border-color: #00d4ff;
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .teleport-btn:active {
+            transform: translateX(3px) scale(0.98);
+        }
+
+        .teleport-btn.special {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+            border-color: #ffd700;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .teleport-btn.special:hover {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.5), rgba(255, 165, 0, 0.5));
+            box-shadow: 0 5px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .teleport-btn.road {
+            background: linear-gradient(135deg, rgba(128, 128, 128, 0.3), rgba(169, 169, 169, 0.3));
+            border-color: #a0a0a0;
+        }
+
+        .teleport-btn.road:hover {
+            background: linear-gradient(135deg, rgba(128, 128, 128, 0.5), rgba(169, 169, 169, 0.5));
+            box-shadow: 0 5px 20px rgba(160, 160, 160, 0.4);
+        }
+
+        .teleport-btn.airship {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.3), rgba(75, 0, 130, 0.3));
+            border-color: #8a2be2;
+        }
+
+        .teleport-btn.airship:hover {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.5), rgba(75, 0, 130, 0.5));
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .teleport-btn::after {
+            content: '→';
+            position: absolute;
+            right: 15px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .teleport-btn:hover::after {
+            opacity: 1;
+            right: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .teleport-panel {
+                max-height: none;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .teleport-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .teleport-btn {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(0, 212, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🌆 Building-11</h1>
+            <p class="subtitle">tap to learn more</p>
+        </div>
+
+        <div class="main-content">
+            <div class="city-view">
+                <img src="images/Building-11.png" alt="City-1 Overview">
+            </div>
+
+            <div class="teleport-panel">
+                <h2 class="panel-title">📍 Tap Hub</h2>
+                
+                <div class="button-group">
+                    <div class="button-group-title"> NPC's</div>
+                    <div class="teleport-buttons">
+                        <a href="#" class="teleport-btn" id="npcLooker">Npc-1</a>
+                        <a href="#" class="teleport-btn" id="npc2">Npc 2</a>
+                        <a href="#" class="teleport-btn" id="npc3">Npc 3</a>
+                      <a href="#" class="teleport-btn" id="npc4">Npc-1</a>
+                        <a href="#" class="teleport-btn" id="npc5">Npc 2</a>
+                        <a href="#" class="teleport-btn" id="npc6">Npc 3</a>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <div class="button-group-title">Systems</div>
+                    <div class="teleport-buttons">
+                        <a href="#" class="teleport-btn road" id="zz">System-1</a>
+                         <a href="#" class="teleport-btn road" id="system">System-2</a>
+                           <a href="CB10SYSTEM-3.HTML" class="teleport-btn road" id="xx">System-3</a>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <div class="button-group-title">Sofa</div>
+                    <div class="teleport-buttons">
+                     
+                        <a href="#" class="teleport-btn airship" id="vip">Sit On the Sofa</a>
+                    </div>
+                </div>
+
+              
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles effect
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize particles on page load
+        createParticles();
+
+        // Add click sound effect (optional - can be removed if not needed)
+        document.querySelectorAll('.teleport-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // Add ripple effect
+                const ripple = document.createElement('span');
+                ripple.style.position = 'absolute';
+                ripple.style.borderRadius = '50%';
+                ripple.style.background = 'rgba(255, 255, 255, 0.6)';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.animation = 'ripple 0.6s ease-out';
+                ripple.style.left = '50%';
+                ripple.style.top = '50%';
+                ripple.style.width = '20px';
+                ripple.style.height = '20px';
+                ripple.style.marginLeft = '-10px';
+                ripple.style.marginTop = '-10px';
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // NPC Looker click event
+        document.getElementById('npcLooker').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 1 says: "I love You"');
+        });
+         document.getElementById('npc2').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 2 says: "Love You too.."');
+        });
+           document.getElementById('npc3').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 3 says: "______-33 Uhh.."');
+        });
+           document.getElementById('system').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 System-2 says: "Task is win 3 impossible to recive the next."  "');
+        });
+      
+        // System-1 click event - show smiley hello face
+        document.getElementById('zz').addEventListener('click', function(e) {
+            e.preventDefault();
+            showSmileyHello();
+        });
+     
+        // FUTURISTIC Smiley face animation
+        function showSmileyHello() {
+            // Create overlay with animated gradient
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.background = 'linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(0, 20, 40, 0.95), rgba(0, 0, 0, 0.95))';
+            overlay.style.zIndex = '9999';
+            overlay.style.display = 'flex';
+            overlay.style.flexDirection = 'column';
+            overlay.style.justifyContent = 'center';
+            overlay.style.alignItems = 'center';
+            overlay.style.animation = 'fadeIn 0.5s';
+            overlay.style.backdropFilter = 'blur(10px)';
+            
+            // Create holographic rings container
+            const ringsContainer = document.createElement('div');
+            ringsContainer.style.position = 'absolute';
+            ringsContainer.style.width = '100%';
+            ringsContainer.style.height = '100%';
+            ringsContainer.style.display = 'flex';
+            ringsContainer.style.justifyContent = 'center';
+            ringsContainer.style.alignItems = 'center';
+            
+            // Create multiple holographic rings
+            for (let i = 0; i < 5; i++) {
+                const ring = document.createElement('div');
+                ring.style.position = 'absolute';
+                ring.style.width = (300 + i * 100) + 'px';
+                ring.style.height = (300 + i * 100) + 'px';
+                ring.style.border = '3px solid';
+                ring.style.borderColor = i % 2 === 0 ? 'rgba(0, 212, 255, 0.3)' : 'rgba(255, 215, 0, 0.3)';
+                ring.style.borderRadius = '50%';
+                ring.style.animation = `holoRing ${2 + i * 0.5}s ease-in-out infinite`;
+                ring.style.animationDelay = `${i * 0.2}s`;
+                ringsContainer.appendChild(ring);
+            }
+            
+            // Create particle burst effect
+            const particlesContainer = document.createElement('div');
+            particlesContainer.style.position = 'absolute';
+            particlesContainer.style.width = '100%';
+            particlesContainer.style.height = '100%';
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                particle.style.background = Math.random() > 0.5 ? '#00d4ff' : '#ffd700';
+                particle.style.borderRadius = '50%';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.boxShadow = `0 0 10px ${Math.random() > 0.5 ? '#00d4ff' : '#ffd700'}`;
+                particle.style.animation = `particleBurst ${1 + Math.random()}s ease-out forwards`;
+                particle.style.animationDelay = `${Math.random() * 0.5}s`;
+                const angle = (Math.PI * 2 * i) / 50;
+                particle.style.setProperty('--angle', angle);
+                particlesContainer.appendChild(particle);
+            }
+            
+            // Create main content container with 3D effect
+            const contentContainer = document.createElement('div');
+            contentContainer.style.position = 'relative';
+            contentContainer.style.zIndex = '10';
+            contentContainer.style.display = 'flex';
+            contentContainer.style.flexDirection = 'column';
+            contentContainer.style.alignItems = 'center';
+            contentContainer.style.transform = 'perspective(1000px)';
+            
+            // Create glowing circle behind smiley
+            const glowCircle = document.createElement('div');
+            glowCircle.style.position = 'absolute';
+            glowCircle.style.width = '400px';
+            glowCircle.style.height = '400px';
+            glowCircle.style.background = 'radial-gradient(circle, rgba(255, 215, 0, 0.4), transparent 70%)';
+            glowCircle.style.borderRadius = '50%';
+            glowCircle.style.animation = 'pulseGlow 2s ease-in-out infinite';
+            glowCircle.style.filter = 'blur(20px)';
+            
+            // Create smiley face with enhanced effects
+            const smiley = document.createElement('div');
+            smiley.style.fontSize = '18rem';
+            smiley.style.animation = 'smileyBounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55), smileyFloat 3s ease-in-out infinite';
+            smiley.textContent = '😊';
+            smiley.style.filter = 'drop-shadow(0 0 50px #ffd700) drop-shadow(0 0 100px rgba(255, 215, 0, 0.5))';
+            smiley.style.position = 'relative';
+            smiley.style.zIndex = '2';
+            
+            // Create holographic scan lines
+            const scanLine = document.createElement('div');
+            scanLine.style.position = 'absolute';
+            scanLine.style.width = '500px';
+            scanLine.style.height = '3px';
+            scanLine.style.background = 'linear-gradient(90deg, transparent, #00d4ff, transparent)';
+            scanLine.style.animation = 'scanMove 2s linear infinite';
+            scanLine.style.boxShadow = '0 0 20px #00d4ff';
+            
+            // Create hello text with futuristic styling
+            const helloText = document.createElement('div');
+            helloText.style.fontSize = '5rem';
+            helloText.style.background = 'linear-gradient(45deg, #00d4ff, #ffd700, #00d4ff)';
+            helloText.style.backgroundSize = '200% 200%';
+            helloText.style.webkitBackgroundClip = 'text';
+            helloText.style.webkitTextFillColor = 'transparent';
+            helloText.style.backgroundClip = 'text';
+            helloText.style.fontFamily = 'Arial Black, sans-serif';
+            helloText.style.fontWeight = '900';
+            helloText.style.marginTop = '3rem';
+            helloText.style.textShadow = '0 0 30px rgba(0, 212, 255, 0.8)';
+            helloText.style.animation = 'textFloat 2s ease-in-out infinite, gradientShift 3s ease infinite';
+            helloText.style.letterSpacing = '0.5rem';
+            helloText.textContent = 'HELLO!';
+            helloText.style.filter = 'drop-shadow(0 0 20px #00d4ff)';
+            
+            // Create subtitle with glitch effect
+            const subtitle = document.createElement('div');
+            subtitle.style.fontSize = '1.5rem';
+            subtitle.style.color = '#00d4ff';
+            subtitle.style.fontFamily = 'Courier New, monospace';
+            subtitle.style.marginTop = '1rem';
+            subtitle.style.animation = 'glitchText 0.5s infinite';
+            subtitle.textContent = '[ SYSTEM GREETING ACTIVATED ]';
+            subtitle.style.textShadow = '0 0 10px #00d4ff';
+            
+            // Create tap instruction with pulse
+            const tapText = document.createElement('div');
+            tapText.style.fontSize = '1.2rem';
+            tapText.style.color = '#888';
+            tapText.style.fontFamily = 'Arial, sans-serif';
+            tapText.style.marginTop = '3rem';
+            tapText.style.animation = 'tapPulse 1.5s ease-in-out infinite';
+            tapText.textContent = '▶ TAP TO CONTINUE ◀';
+            tapText.style.letterSpacing = '0.2rem';
+            
+            // Assemble the overlay
+            overlay.appendChild(ringsContainer);
+            overlay.appendChild(particlesContainer);
+            contentContainer.appendChild(glowCircle);
+            contentContainer.appendChild(scanLine);
+            contentContainer.appendChild(smiley);
+            contentContainer.appendChild(helloText);
+            contentContainer.appendChild(subtitle);
+            contentContainer.appendChild(tapText);
+            overlay.appendChild(contentContainer);
+            document.body.appendChild(overlay);
+            
+            // Add futuristic animations
+            const smileyStyle = document.createElement('style');
+            smileyStyle.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; backdrop-filter: blur(0px); }
+                    to { opacity: 1; backdrop-filter: blur(10px); }
+                }
+                @keyframes smileyBounce {
+                    0% { transform: scale(0) rotateY(0deg) translateZ(0); opacity: 0; }
+                    60% { transform: scale(1.3) rotateY(180deg) translateZ(50px); }
+                    100% { transform: scale(1) rotateY(360deg) translateZ(0); opacity: 1; }
+                }
+                @keyframes smileyFloat {
+                    0%, 100% { transform: translateY(0) rotateZ(-3deg) scale(1); }
+                    25% { transform: translateY(-20px) rotateZ(3deg) scale(1.05); }
+                    50% { transform: translateY(0) rotateZ(-3deg) scale(1); }
+                    75% { transform: translateY(-10px) rotateZ(3deg) scale(1.02); }
+                }
+                @keyframes textFloat {
+                    0%, 100% { transform: translateY(0) scale(1); }
+                    50% { transform: translateY(-15px) scale(1.1); }
+                }
+                @keyframes gradientShift {
+                    0% { background-position: 0% 50%; }
+                    50% { background-position: 100% 50%; }
+                    100% { background-position: 0% 50%; }
+                }
+                @keyframes holoRing {
+                    0%, 100% { 
+                        transform: scale(1) rotate(0deg); 
+                        opacity: 0.3; 
+                    }
+                    50% { 
+                        transform: scale(1.2) rotate(180deg); 
+                        opacity: 0.6; 
+                    }
+                }
+                @keyframes particleBurst {
+                    0% { 
+                        transform: translate(-50%, -50%) scale(0); 
+                        opacity: 1; 
+                    }
+                    100% { 
+                        transform: translate(calc(-50% + cos(var(--angle)) * 300px), calc(-50% + sin(var(--angle)) * 300px)) scale(1); 
+                        opacity: 0; 
+                    }
+                }
+                @keyframes pulseGlow {
+                    0%, 100% { 
+                        transform: scale(1); 
+                        opacity: 0.4; 
+                    }
+                    50% { 
+                        transform: scale(1.3); 
+                        opacity: 0.7; 
+                    }
+                }
+                @keyframes scanMove {
+                    0% { top: 0%; opacity: 0; }
+                    50% { opacity: 1; }
+                    100% { top: 100%; opacity: 0; }
+                }
+                @keyframes glitchText {
+                    0%, 90%, 100% { 
+                        transform: translateX(0); 
+                        opacity: 1; 
+                    }
+                    92% { 
+                        transform: translateX(-3px); 
+                        opacity: 0.8; 
+                    }
+                    94% { 
+                        transform: translateX(3px); 
+                        opacity: 0.9; 
+                    }
+                }
+                @keyframes tapPulse {
+                    0%, 100% { 
+                        opacity: 0.5; 
+                        transform: scale(1); 
+                    }
+                    50% { 
+                        opacity: 1; 
+                        transform: scale(1.1); 
+                    }
+                }
+                @keyframes fadeOut {
+                    from { opacity: 1; transform: scale(1); }
+                    to { opacity: 0; transform: scale(0.8); }
+                }
+            `;
+            document.head.appendChild(smileyStyle);
+            
+            // Remove after 4 seconds or on click
+            const removeSmiley = () => {
+                overlay.style.animation = 'fadeOut 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                setTimeout(() => {
+                    overlay.remove();
+                    smileyStyle.remove();
+                }, 700);
+            };
+            
+            setTimeout(removeSmiley, 4000);
+            overlay.addEventListener('click', removeSmiley);
+        } 
+            document.getElementById('vip').addEventListener('click', function(e) {
+            e.preventDefault();
+            showPointsReward();
+        });
+
+        // Points reward animation
+        function showPointsReward() {
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.background = 'rgba(0, 0, 0, 0.9)';
+            overlay.style.zIndex = '9999';
+            overlay.style.display = 'flex';
+            overlay.style.flexDirection = 'column';
+            overlay.style.justifyContent = 'center';
+            overlay.style.alignItems = 'center';
+            overlay.style.animation = 'fadeIn 0.3s';
+            
+            // Create trophy/star icon
+            const icon = document.createElement('div');
+            icon.style.fontSize = '10rem';
+            icon.style.animation = 'iconPop 0.6s ease-out';
+            icon.textContent = '🎉';
+            icon.style.filter = 'drop-shadow(0 0 30px #ffd700)';
+            icon.style.marginBottom = '2rem';
+            
+            // Create points text
+            const pointsText = document.createElement('div');
+            pointsText.style.fontSize = '5rem';
+            pointsText.style.color = '#0f0';
+            pointsText.style.fontFamily = 'Arial, sans-serif';
+            pointsText.style.fontWeight = 'bold';
+            pointsText.style.textShadow = '0 0 20px #0f0, 0 0 40px #0f0, 0 0 60px #0f0';
+            pointsText.style.animation = 'pointsGlow 1s ease-in-out infinite';
+            pointsText.textContent = '+300 POINTS!';
+            pointsText.style.marginBottom = '2rem';
+            
+            // Create message text
+            const messageText = document.createElement('div');
+            messageText.style.fontSize = '2rem';
+            messageText.style.color = '#ffd700';
+            messageText.style.fontFamily = 'Courier New, monospace';
+            messageText.style.textAlign = 'center';
+            messageText.style.textShadow = '0 0 10px #ffd700';
+            messageText.style.marginBottom = '2rem';
+            messageText.style.lineHeight = '1.6';
+            messageText.innerHTML = 'RECEIVED 300 POINTS!<br>Tell mentor the code: <span style="color: #0f0; font-weight: bold;">"+300"</span>';
+            
+            // Create tap to continue text
+            const tapText = document.createElement('div');
+            tapText.style.fontSize = '1.5rem';
+            tapText.style.color = '#aaa';
+            tapText.style.fontFamily = 'Arial, sans-serif';
+            tapText.style.marginTop = '3rem';
+            tapText.style.animation = 'tapBlink 1.5s ease-in-out infinite';
+            tapText.textContent = 'Tap anywhere to continue...';
+            
+            overlay.appendChild(icon);
+            overlay.appendChild(pointsText);
+            overlay.appendChild(messageText);
+            overlay.appendChild(tapText);
+            document.body.appendChild(overlay);
+            
+            // Add animations
+            const rewardStyle = document.createElement('style');
+            rewardStyle.textContent = `
+                @keyframes iconPop {
+                    0% { transform: scale(0) rotate(0deg); }
+                    50% { transform: scale(1.3) rotate(180deg); }
+                    100% { transform: scale(1) rotate(360deg); }
+                }
+                @keyframes pointsGlow {
+                    0%, 100% { 
+                        transform: scale(1);
+                        text-shadow: 0 0 20px #0f0, 0 0 40px #0f0, 0 0 60px #0f0;
+                    }
+                    50% { 
+                        transform: scale(1.1);
+                        text-shadow: 0 0 30px #0f0, 0 0 60px #0f0, 0 0 90px #0f0;
+                    }
+                }
+                @keyframes tapBlink {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.3; }
+                }
+            `;
+            document.head.appendChild(rewardStyle);
+            
+            // Remove on click
+            overlay.addEventListener('click', () => {
+                overlay.style.animation = 'fadeOut 0.5s';
+                setTimeout(() => {
+                    overlay.remove();
+                    rewardStyle.remove();
+                }, 500);
+            });
+        }
+    </script>
+</``````</body>
+</html>

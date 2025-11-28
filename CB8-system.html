@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Code Exchange System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Matrix-style background */
+        .matrix-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            font-size: 20px;
+            color: #0f0;
+            animation: matrixFall linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes matrixFall {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 0, 0.03) 25%, rgba(0, 255, 0, 0.03) 26%, transparent 27%),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 0, 0.03) 25%, rgba(0, 255, 0, 0.03) 26%, transparent 27%);
+            background-size: 50px 50px;
+        }
+
+        /* Scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 0, 0.05) 0px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            animation: scanMove 8s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+
+        /* Main Container */
+        .exchange-container {
+            position: relative;
+            z-index: 10;
+            max-width: 700px;
+            width: 90%;
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #0f0;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 
+                0 0 60px rgba(0, 255, 0, 0.6),
+                inset 0 0 60px rgba(0, 255, 0, 0.1);
+            animation: containerPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes containerPulse {
+            0%, 100% { 
+                box-shadow: 0 0 60px rgba(0, 255, 0, 0.6), inset 0 0 60px rgba(0, 255, 0, 0.1);
+            }
+            50% { 
+                box-shadow: 0 0 100px rgba(0, 255, 0, 0.9), inset 0 0 100px rgba(0, 255, 0, 0.2);
+            }
+        }
+
+        /* Icon */
+        .exchange-icon {
+            font-size: 5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            animation: iconSpin 4s linear infinite;
+            filter: drop-shadow(0 0 20px #0f0);
+        }
+
+        @keyframes iconSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Title */
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px #0f0, 0 0 40px #0f0;
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 0 0 20px #0f0, 0 0 40px #0f0; }
+            50% { text-shadow: 0 0 30px #0f0, 0 0 60px #0f0, 0 0 80px #0f0; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: rgba(0, 255, 0, 0.05);
+            border: 2px solid #0f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-label {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #0f0;
+            display: block;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.3rem;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0f0;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            border-radius: 10px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .code-input:focus {
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+            border-color: #0f0;
+            transform: scale(1.02);
+        }
+
+        .code-input::placeholder {
+            color: rgba(0, 255, 0, 0.3);
+            letter-spacing: 2px;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 1.5rem;
+            font-size: 1.3rem;
+            background: transparent;
+            border: 3px solid #0f0;
+            color: #0f0;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: bold;
+            border-radius: 15px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            background: rgba(0, 255, 0, 0.1);
+            border: 3px solid #0f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            animation: resultAppear 0.5s ease-out;
+        }
+
+        @keyframes resultAppear {
+            from { 
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-section.error {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: #f00;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .result-section.success .result-title {
+            color: #0f0;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .result-section.error .result-title {
+            color: #f00;
+            text-shadow: 0 0 10px #f00;
+        }
+
+        .xcode-display {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .xcode-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .xcode-value {
+            font-size: 2rem;
+            color: #0f0;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px #0f0;
+            font-family: 'Courier New', monospace;
+            animation: codeBlink 1s infinite;
+        }
+
+        @keyframes codeBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .result-message {
+            text-align: center;
+            color: #aaa;
+            line-height: 1.8;
+            margin-top: 1rem;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(0, 255, 0, 0.05);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-box p {
+            color: #aaa;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #0f0;
+        }
+
+        .corner.top-left {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner.top-right {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner.bottom-left {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner.bottom-right {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .exchange-container {
+                padding: 2rem 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .exchange-icon {
+                font-size: 3rem;
+            }
+
+            .code-input {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg" id="matrixBg"></div>
+    <div class="grid-bg"></div>
+    <div class="scanlines"></div>
+
+    <div class="exchange-container">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="exchange-icon">🔄</div>
+        <h1>CODE EXCHANGE</h1>
+        <p class="subtitle">Enter M-Code to receive X-Code</p>
+
+        <div class="input-section">
+            <label class="input-label">🔐 ENTER M-CODE:</label>
+            <input 
+                type="text" 
+                id="mcodeInput" 
+                class="code-input" 
+                placeholder="XXXX-XXXX"
+                autocomplete="off"
+            >
+        </div>
+
+        <button class="submit-btn" onclick="exchangeCode()">
+            ⚡ EXCHANGE CODE
+        </button>
+
+        <div id="resultSection" class="result-section">
+            <h2 class="result-title" id="resultTitle">✓ EXCHANGE SUCCESSFUL!</h2>
+            <div class="xcode-display">
+                <div class="xcode-label">YOUR X-CODE:</div>
+                <div class="xcode-value" id="xcodeValue">XXXX-XXXX-XXXX</div>
+            </div>
+            <p class="result-message" id="resultMessage">
+                X-Code generated successfully. 
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // Create matrix rain effect
+        function createMatrixRain() {
+            const matrixBg = document.getElementById('matrixBg');
+            const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            
+            for (let i = 0; i < 30; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = Math.random() * 100 + '%';
+                column.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                column.style.animationDelay = Math.random() * 2 + 's';
+                
+                let text = '';
+                for (let j = 0; j < 20; j++) {
+                    text += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+                }
+                column.innerHTML = text;
+                
+                matrixBg.appendChild(column);
+            }
+        }
+
+        createMatrixRain();
+
+        // Exchange code function
+        function exchangeCode() {
+            const input = document.getElementById('mcodeInput');
+            const mcode = input.value.trim().toUpperCase();
+            const resultSection = document.getElementById('resultSection');
+            const resultTitle = document.getElementById('resultTitle');
+            const xcodeValue = document.getElementById('xcodeValue');
+            const resultMessage = document.getElementById('resultMessage');
+
+            if (mcode === '') {
+                alert('⚠️ Please enter an M-Code!');
+                return;
+            }
+
+            // Show processing animation
+            input.disabled = true;
+            input.style.borderColor = '#ff0';
+            input.style.color = '#ff0';
+
+            setTimeout(() => {
+                // Check if M-Code is valid
+                if (mcode === 'H123') {
+                    // Correct M-Code!
+                    resultSection.className = 'result-section success';
+                    resultSection.style.display = 'block';
+                    resultTitle.textContent = '✓ EXCHANGE SUCCESSFUL!';
+                    xcodeValue.textContent = 'TR23';
+                    resultMessage.textContent = 'X-Code: TR23 | NPC Code: 12345 - Use these codes for advanced system access.';
+                    
+                    // Visual feedback
+                    input.style.borderColor = '#0f0';
+                    input.style.color = '#0f0';
+                    
+                    // Show alert with NPC code
+                    setTimeout(() => {
+                        alert('✅ Exchange Complete!\n\nX-Code: TR23\nNPC Code: 12345\n\nSave these codes!');
+                    }, 500);
+                } else {
+                    // Invalid M-Code
+                    resultSection.className = 'result-section error';
+                    resultSection.style.display = 'block';
+                    resultTitle.textContent = '✗ INVALID M-CODE';
+                    resultMessage.textContent = 'The M-Code you entered is not valid. Please check and try again.';
+                    
+                    // Visual feedback
+                    input.style.borderColor = '#f00';
+                    input.style.color = '#f00';
+                    
+                    // Reset after 2 seconds
+                    setTimeout(() => {
+                        input.style.borderColor = '#0f0';
+                        input.style.color = '#0f0';
+                    }, 2000);
+                }
+                
+                // Scroll to result
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-enable input
+                setTimeout(() => {
+                    input.disabled = false;
+                    input.value = '';
+                }, 1000);
+            }, 1500);
+        }
+
+        // Enter key to submit
+        document.getElementById('mcodeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                exchangeCode();
+            }
+        });
+
+        // Input formatting
+        document.getElementById('mcodeInput').addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase();
+        });
+
+        console.log('%c🔐 CODE EXCHANGE SYSTEM ONLINE 🔐', 'color: #0f0; font-size: 20px; font-weight: bold;');
+    </script>
+</body>
+</html>

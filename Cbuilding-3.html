@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 BUILDING-3 | Server Room</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #f00;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Red Alert Background */
+        .alert-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.2), transparent 70%);
+            animation: alertPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 0, 0, 0.05) 0px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            animation: scanMove 8s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+
+        /* Warning Stripes */
+        .warning-stripes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 50px,
+                rgba(255, 0, 0, 0.05) 50px,
+                rgba(255, 0, 0, 0.05) 100px
+            );
+            animation: stripeMove 20s linear infinite;
+        }
+
+        @keyframes stripeMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
+        }
+
+        /* Main Container */
+        .restricted-container {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.95);
+            border: 4px solid #f00;
+            border-radius: 20px;
+            padding: 4rem 3rem;
+            box-shadow: 
+                0 0 80px rgba(255, 0, 0, 0.8),
+                inset 0 0 80px rgba(255, 0, 0, 0.2);
+            animation: containerAlert 2s ease-in-out infinite;
+            text-align: center;
+        }
+
+        @keyframes containerAlert {
+            0%, 100% { 
+                box-shadow: 0 0 80px rgba(255, 0, 0, 0.8), inset 0 0 80px rgba(255, 0, 0, 0.2);
+                border-color: #f00;
+            }
+            50% { 
+                box-shadow: 0 0 120px rgba(255, 0, 0, 1), inset 0 0 120px rgba(255, 0, 0, 0.3);
+                border-color: #ff3333;
+            }
+        }
+
+        /* Warning Icon */
+        .warning-icon {
+            font-size: 8rem;
+            margin-bottom: 2rem;
+            animation: warningShake 1s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px #f00);
+        }
+
+        @keyframes warningShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-10deg) scale(1.1); }
+            75% { transform: rotate(10deg) scale(1.1); }
+        }
+
+        /* Building Title */
+        .building-title {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px #f00;
+            letter-spacing: 5px;
+        }
+
+        /* Main Title */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 
+                0 0 20px #f00,
+                0 0 40px #f00,
+                0 0 60px #f00;
+            animation: titleFlash 1.5s ease-in-out infinite;
+            letter-spacing: 4px;
+        }
+
+        @keyframes titleFlash {
+            0%, 100% { 
+                text-shadow: 0 0 20px #f00, 0 0 40px #f00, 0 0 60px #f00;
+                opacity: 1;
+            }
+            50% { 
+                text-shadow: 0 0 40px #f00, 0 0 80px #f00, 0 0 120px #f00;
+                opacity: 0.8;
+            }
+        }
+
+        /* Restricted Message */
+        .restricted-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 3px solid #f00;
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .restricted-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.3), transparent);
+            animation: sweep 3s linear infinite;
+        }
+
+        @keyframes sweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .message-text {
+            font-size: 1.8rem;
+            line-height: 1.8;
+            text-shadow: 0 0 10px #f00;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* VIP Badge */
+        .vip-required {
+            display: inline-block;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #000;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            animation: vipPulse 2s ease-in-out infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes vipPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Security Level */
+        .security-level {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #f00;
+            border-radius: 10px;
+        }
+
+        .security-label {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+        }
+
+        .security-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f00;
+            text-shadow: 0 0 20px #f00;
+        }
+
+        /* Warning Bars */
+        .warning-bars {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .warning-bar {
+            width: 60px;
+            height: 10px;
+            background: rgba(255, 0, 0, 0.3);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warning-bar::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #f00;
+            animation: barPulse 1.5s ease-in-out infinite;
+        }
+
+        .warning-bar:nth-child(2)::after {
+            animation-delay: 0.2s;
+        }
+
+        .warning-bar:nth-child(3)::after {
+            animation-delay: 0.4s;
+        }
+
+        .warning-bar:nth-child(4)::after {
+            animation-delay: 0.6s;
+        }
+
+        .warning-bar:nth-child(5)::after {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes barPulse {
+            0%, 100% { transform: scaleX(0); }
+            50% { transform: scaleX(1); }
+        }
+
+        /* Access Denied Lines */
+        .denied-lines {
+            margin: 2rem 0;
+        }
+
+        .denied-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            font-size: 1.2rem;
+        }
+
+        .denied-icon {
+            font-size: 1.5rem;
+            animation: iconBlink 1s ease-in-out infinite;
+        }
+
+        @keyframes iconBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f00;
+        }
+
+        .corner.top-left {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner.top-right {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #f00;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #f00;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .restricted-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .warning-icon {
+                font-size: 5rem;
+            }
+
+            .message-text {
+                font-size: 1.3rem;
+            }
+
+            .vip-required {
+                font-size: 1.2rem;
+                padding: 0.8rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="alert-bg"></div>
+    <div class="warning-stripes"></div>
+    <div class="scanlines"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="restricted-container">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="warning-icon">⚠️</div>
+        
+        <div class="building-title">🏢 BUILDING-3</div>
+        <h1>ACCESS DENIED</h1>
+
+        <div class="restricted-message">
+            <p class="message-text">
+                ONLY VIP CAN ENTER<br>
+                THE SERVER ROOM
+            </p>
+        </div>
+
+        <div class="vip-required">
+            👑 VIP ACCESS REQUIRED 👑
+        </div>
+
+        <div class="security-level">
+            <div class="security-label">SECURITY CLEARANCE LEVEL</div>
+            <div class="security-value">MAXIMUM</div>
+        </div>
+
+        <div class="warning-bars">
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+        </div>
+
+        <div class="denied-lines">
+            <div class="denied-line">
+                <span class="denied-icon">🚫</span>
+                <span>UNAUTHORIZED ACCESS PROHIBITED</span>
+                <span class="denied-icon">🚫</span>
+            </div>
+            <div class="denied-line">
+                <span class="denied-icon">🔒</span>
+                <span>BIOMETRIC SCAN REQUIRED</span>
+                <span class="denied-icon">🔒</span>
+            </div>
+            <div class="denied-line">
+                <span class="denied-icon">⚡</span>
+                <span>QUANTUM ENCRYPTION ACTIVE</span>
+                <span class="denied-icon">⚡</span>
+            </div>
+        </div>
+
+        <p style="color: #666; font-size: 0.9rem; margin-top: 2rem; font-style: italic;">
+            Complete VIP quest to gain access
+        </p>
+    </div>
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Security alert sounds (visual feedback)
+        setInterval(() => {
+            console.log('%c⚠️ SECURITY ALERT: UNAUTHORIZED ACCESS ATTEMPT ⚠️', 'color: #f00; font-size: 16px; font-weight: bold;');
+        }, 5000);
+
+        console.log('%c🔒 BUILDING-3 SERVER ROOM - ACCESS DENIED 🔒', 'color: #f00; font-size: 20px; font-weight: bold;');
+    </script>
+</body>
+</html>

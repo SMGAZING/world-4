@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #00ffff;
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0, 255, 255, 0.1) 0%, rgba(0, 255, 255, 0) 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1 {
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff88, 0 0 30px #00ffff44;
+            font-size: 3em;
+            margin-bottom: 20px;
+            animation: neon-glow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes neon-glow {
+            from {
+                text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff88, 0 0 30px #00ffff44;
+            }
+            to {
+                text-shadow: 0 0 15px #00ffff, 0 0 25px #00ffffaa, 0 0 40px #00ffff66;
+            }
+        }
+
+        #claim {
+            color: #00ffff;
+            border: 2px solid #00ffff;
+            background: linear-gradient(135deg, rgba(0,255,255,0.08), rgba(0,255,255,0.02));
+            box-shadow: 0 0 12px 2px #00ffff, 0 0 24px 4px #00ffff44;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 16px 0;
+            display: inline-block;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        #claim:hover {
+            background: linear-gradient(135deg, rgba(0,255,255,0.15), rgba(0,255,255,0.05));
+            box-shadow: 0 0 16px 3px #00ffff, 0 0 30px 6px #00ffff66;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <h1>TELL MENTOR TO CONNECT TO THIS CITY SECTOR</h1>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚄 Kundan Station - Train Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #0ff;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Grid */
+        .grid-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, 0.03) 25%, rgba(0, 255, 255, 0.03) 26%, transparent 27%),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, 0.03) 25%, rgba(0, 255, 255, 0.03) 26%, transparent 27%);
+            background-size: 50px 50px;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .station-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #0ff;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
+        }
+
+        .train-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: trainMove 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px #0ff);
+        }
+
+        @keyframes trainMove {
+            0%, 100% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+            animation: glow 2s ease-in-out infinite;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff; }
+            50% { text-shadow: 0 0 30px #0ff, 0 0 60px #0ff, 0 0 80px #0ff; }
+        }
+
+        .station-subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+        }
+
+        /* Live Board */
+        .live-board {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0ff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .board-title {
+            font-size: 1.8rem;
+            color: #0ff;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 10px #0ff;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .live-indicator {
+            width: 15px;
+            height: 15px;
+            background: #0f0;
+            border-radius: 50%;
+            animation: liveBlink 1s ease-in-out infinite;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        @keyframes liveBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Train Cards */
+        .trains-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .train-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0ff;
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .train-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .train-card:hover::before {
+            left: 100%;
+        }
+
+        .train-card:hover {
+            transform: translateY(-5px);
+            border-color: #0ff;
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.5);
+        }
+
+        .train-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .train-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0ff;
+        }
+
+        .train-status {
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .status-ontime {
+            background: rgba(0, 255, 0, 0.2);
+            color: #0f0;
+            border: 1px solid #0f0;
+        }
+
+        .status-delayed {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+            border: 1px solid #ffa500;
+        }
+
+        .status-arriving {
+            background: rgba(0, 255, 255, 0.2);
+            color: #0ff;
+            border: 1px solid #0ff;
+            animation: statusPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .train-name {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+
+        .train-details {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: rgba(0, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+
+        .detail-label {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .detail-value {
+            color: #0ff;
+            font-weight: bold;
+        }
+
+        .platform {
+            display: inline-block;
+            background: linear-gradient(45deg, #0ff, #0f0);
+            color: #000;
+            padding: 0.3rem 1rem;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Station Info */
+        .station-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0ff;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.4);
+        }
+
+        .info-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-value {
+            font-size: 1.5rem;
+            color: #0ff;
+            font-weight: bold;
+        }
+
+        /* Routes Section */
+        .routes-section {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0ff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .route-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #0ff;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .route-item:hover {
+            transform: translateX(10px);
+            background: rgba(0, 255, 255, 0.15);
+        }
+
+        .route-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #0ff;
+            color: #000;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .route-details {
+            flex: 1;
+        }
+
+        .route-name {
+            font-size: 1.2rem;
+            color: #0ff;
+            margin-bottom: 0.3rem;
+        }
+
+        .route-desc {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #0ff;
+            border-radius: 50%;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .trains-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .train-icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+   <h1>The code (for example:LX-7829-ALPHA) on the left are the train building-5 s details</h1>
+        <!-- Train Codes Section -->
+        <div class="routes-section">
+            <h2 class="board-title">🔐 TRAIN ACCESS CODES</h2>
+            
+            <div style="background: rgba(0, 255, 255, 0.05); border: 2px solid #0ff; border-radius: 10px; padding: 2rem; margin: 1.5rem 0;">
+                <p style="line-height: 1.8; color: #aaa; font-size: 1.1rem; margin-bottom: 1.5rem;">
+                    All trains in the Kundan Station network operate using advanced quantum encryption codes. Each train is assigned a unique 
+                    <span style="color: #0ff; font-weight: bold;">Alpha-Numeric Access Code</span> that must be entered before boarding. 
+                    These codes change every 24 hours for security purposes and are synchronized across all platforms.
+                </p>
+
+                <div style="display: grid; gap: 1rem; margin: 1.5rem 0;">
+                    <div style="background: rgba(0, 0, 0, 0.6); padding: 1rem; border-left: 4px solid #0ff; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: #0ff;">TR-001 Lightning Express:</strong>
+                            <span style="color: #0f0; margin-left: 1rem; font-family: monospace; font-size: 1.1rem;">LX-7829-ALPHA</span>
+                        </div>
+                       
+                    </div>
+                    <div style="background: rgba(0, 0, 0, 0.6); padding: 1rem; border-left: 4px solid #0ff; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: #0ff;">TR-002 Quantum Rider:</strong>
+                            <span style="color: #0f0; margin-left: 1rem; font-family: monospace; font-size: 1.1rem;">QR-4561-BETA</span>
+                        </div>
+                
+                    </div>
+                    <div style="background: rgba(0, 0, 0, 0.6); padding: 1rem; border-left: 4px solid #0ff; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: #0ff;">TR-003 Phoenix Line:</strong>
+                            <span style="color: #0f0; margin-left: 1rem; font-family: monospace; font-size: 1.1rem;">PX-9203-GAMMA</span>
+                        </div>
+                       
+                    </div>
+                    <div style="background: rgba(0, 0, 0, 0.6); padding: 1rem; border-left: 4px solid #0ff; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: #0ff;">TR-004 Diamond Express:</strong>
+                            <span style="color: #0f0; margin-left: 1rem; font-family: monospace; font-size: 1.1rem;">DX-3147-DELTA</span>
+                        </div>
+                     
+                    </div>
+                </div>
+
+              
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Update time every second
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour12: false });
+            console.log('Station Time:', timeString);
+        }
+        setInterval(updateTime, 1000);
+
+        // Copy code function
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                // Show success feedback
+                const btn = event.target;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✓ COPIED!';
+                btn.style.background = 'rgba(0, 255, 0, 0.3)';
+                btn.style.borderColor = '#0f0';
+                btn.style.color = '#0f0';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = 'rgba(0, 255, 255, 0.2)';
+                    btn.style.borderColor = '#0ff';
+                    btn.style.color = '#0ff';
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy code: ' + code);
+            });
+        }
+
+        console.log('%c🚄 KUNDAN STATION SYSTEM ONLINE 🚄', 'colo')

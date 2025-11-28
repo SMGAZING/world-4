@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Quantum Lift - Level 2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0ff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Animated Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, 0.05) 25%, rgba(0, 255, 255, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, 0.05) 75%, rgba(0, 255, 255, 0.05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, 0.05) 25%, rgba(0, 255, 255, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, 0.05) 75%, rgba(0, 255, 255, 0.05) 76%, transparent 77%, transparent);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            perspective: 1000px;
+            transform: rotateX(60deg);
+            transform-origin: center bottom;
+        }
+
+        @keyframes gridMove {
+            0% { transform: rotateX(60deg) translateY(0); }
+            100% { transform: rotateX(60deg) translateY(50px); }
+        }
+
+        /* Lift Container */
+        .lift-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 600px;
+            padding: 3rem;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0ff;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5), inset 0 0 50px rgba(0, 255, 255, 0.1);
+            animation: containerPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes containerPulse {
+            0%, 100% { box-shadow: 0 0 50px rgba(0, 255, 255, 0.5), inset 0 0 50px rgba(0, 255, 255, 0.1); }
+            50% { box-shadow: 0 0 80px rgba(0, 255, 255, 0.8), inset 0 0 80px rgba(0, 255, 255, 0.2); }
+        }
+
+        /* Lift Icon */
+        .lift-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: liftMove 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px #0ff);
+        }
+
+        @keyframes liftMove {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Title */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+            animation: textGlow 2s ease-in-out infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff; }
+            50% { text-shadow: 0 0 30px #0ff, 0 0 60px #0ff, 0 0 80px #0ff; }
+        }
+
+        /* Status Display */
+        .status-display {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-size: 1.1rem;
+        }
+
+        .status-line {
+            margin: 0.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-label {
+            color: #0ff;
+        }
+
+        .status-value {
+            color: #0f0;
+            font-weight: bold;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        /* Level Indicator */
+        .level-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .level-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.3);
+            border: 2px solid #0ff;
+            transition: all 0.3s;
+        }
+
+        .level-dot.active {
+            background: #0ff;
+            box-shadow: 0 0 20px #0ff;
+            animation: dotPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* Tour Button */
+        .tour-btn {
+            position: relative;
+            padding: 1.5rem 3rem;
+            font-size: 1.3rem;
+            background: transparent;
+            border: 3px solid #0ff;
+            color: #0ff;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            margin-top: 1rem;
+        }
+
+        .tour-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .tour-btn:hover::before {
+            left: 100%;
+        }
+
+        .tour-btn:hover {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 40px #0ff, 0 0 80px #0ff;
+            transform: scale(1.05);
+        }
+
+        .tour-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Price Tag */
+        .price-tag {
+            display: inline-block;
+            background: linear-gradient(45deg, #f0f, #0ff);
+            color: #000;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+            animation: priceFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes priceFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #0ff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #0ff;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Scanline Effect */
+        .scanline {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 255, 0.3);
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #0ff;
+        }
+
+        .corner.top-left {
+            top: 10px;
+            left: 10px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner.top-right {
+            top: 10px;
+            right: 10px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner.bottom-left {
+            bottom: 10px;
+            left: 10px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner.bottom-right {
+            bottom: 10px;
+            right: 10px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Info Text */
+        .info-text {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .lift-container {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .lift-icon {
+                font-size: 3rem;
+            }
+
+            .tour-btn {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="particles" id="particles"></div>
+    <div class="scanline"></div>
+
+    <div class="lift-container">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="lift-icon">🛗</div>
+        <h1>QUANTUM LIFT</h1>
+        
+        <div class="status-display">
+            <div class="status-line">
+                <span class="status-label">STATUS:</span>
+                <span class="status-value" id="status">OPERATIONAL</span>
+            </div>
+            <div class="status-line">
+                <span class="status-label">CURRENT LEVEL:</span>
+                <span class="status-value">LEVEL 2</span>
+            </div>
+            <div class="status-line">
+                <span class="status-label">CAPACITY:</span>
+                <span class="status-value">12 PERSONS</span>
+            </div>
+            <div class="status-line">
+                <span class="status-label">SPEED:</span>
+                <span class="status-value">5 M/S</span>
+            </div>
+        </div>
+
+        <div class="level-indicator">
+            <div class="level-dot"></div>
+            <div class="level-dot active"></div>
+            <div class="level-dot"></div>
+            <div class="level-dot"></div>
+            <div class="level-dot"></div>
+        </div>
+
+        <div class="price-tag">💎 TOUR PRICE: 500 Pts</div>
+
+        <button class="tour-btn" id="payBtn" onclick="showCodeInput()">
+            ⚡ PAY FOR TOUR ⚡
+        </button>
+
+        <!-- Code Input Section (Hidden by default) -->
+        <div id="codeSection" style="display: none; margin-top: 2rem;">
+            <div style="background: rgba(0, 255, 255, 0.1); border: 2px solid #0ff; border-radius: 15px; padding: 2rem;">
+                <h3 style="color: #0ff; margin-bottom: 1rem; text-shadow: 0 0 10px #0ff;">ENTER ACCESS CODE</h3>
+                <input 
+                    type="text" 
+                    id="codeInput" 
+                    placeholder="XXXX-XXXX-XXXX"
+                    style="width: 100%; padding: 1rem; font-size: 1.2rem; background: rgba(0, 0, 0, 0.8); border: 2px solid #0ff; color: #0ff; text-align: center; border-radius: 10px; font-family: 'Courier New', monospace; letter-spacing: 3px; margin-bottom: 1rem;"
+                >
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <button onclick="verifyCode()" style="padding: 1rem 2rem; background: #0ff; color: #000; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; text-transform: uppercase; transition: all 0.3s;">
+                        ✓ VERIFY
+                    </button>
+                    <button onclick="cancelCode()" style="padding: 1rem 2rem; background: transparent; color: #f00; border: 2px solid #f00; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1rem; text-transform: uppercase; transition: all 0.3s;">
+                        ✗ CANCEL
+                    </button>
+                </div>
+                <p style="color: #aaa; font-size: 0.8rem; margin-top: 1rem;">Enter your unique access code to proceed</p>
+            </div>
+        </div>
+
+        <p class="info-text">Experience the ultimate city tour from above</p>
+    </div>
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Show code input section
+        function showCodeInput() {
+            const statusEl = document.getElementById('status');
+            const payBtn = document.getElementById('payBtn');
+            const codeSection = document.getElementById('codeSection');
+            
+            // Update status
+            statusEl.textContent = 'AWAITING CODE';
+            statusEl.style.color = '#ff0';
+            
+            // Hide pay button and show code section
+            payBtn.style.display = 'none';
+            codeSection.style.display = 'block';
+            
+            // Focus on input
+            setTimeout(() => {
+                document.getElementById('codeInput').focus();
+            }, 100);
+        }
+
+        // Verify the code
+        function verifyCode() {
+            const codeInput = document.getElementById('codeInput');
+            const code = codeInput.value.trim();
+            const statusEl = document.getElementById('status');
+            
+            if (code === '') {
+                alert('⚠️ Please enter a code!');
+                return;
+            }
+            
+            // Update status
+            statusEl.textContent = 'VERIFYING...';
+            statusEl.style.color = '#ff0';
+            
+            // Simulate verification
+            setTimeout(() => {
+                // Check if code is correct
+                if (code === 'Pay123') {
+                    statusEl.textContent = 'CODE ACCEPTED';
+                    statusEl.style.color = '#0f0';
+                    
+                    setTimeout(() => {
+                        alert('✅ SUCCESSFULLY PAID!\n\n🎉 Payment Confirmed!\n\n📋 Tell Your Mentor The code : P1Od Tour starting now...');
+                        
+                        // Reset everything
+                        setTimeout(() => {
+                            resetLift();
+                        }, 1000);
+                    }, 1000);
+                } else {
+                    // Wrong code
+                    statusEl.textContent = 'CODE REJECTED';
+                    statusEl.style.color = '#f00';
+                    
+                    setTimeout(() => {
+                        alert('❌ INVALID CODE!\n\n⚠️ The code you entered is incorrect.\n\nPlease try again.');
+                        
+                        // Reset to code input
+                        setTimeout(() => {
+                            statusEl.textContent = 'AWAITING CODE';
+                            statusEl.style.color = '#ff0';
+                            codeInput.value = '';
+                            codeInput.focus();
+                        }, 500);
+                    }, 1000);
+                }
+            }, 1500);
+        }
+
+        // Cancel code input
+        function cancelCode() {
+            resetLift();
+        }
+
+        // Reset lift to initial state
+        function resetLift() {
+            const statusEl = document.getElementById('status');
+            const payBtn = document.getElementById('payBtn');
+            const codeSection = document.getElementById('codeSection');
+            const codeInput = document.getElementById('codeInput');
+            
+            statusEl.textContent = 'OPERATIONAL';
+            statusEl.style.color = '#0f0';
+            payBtn.style.display = 'inline-block';
+            codeSection.style.display = 'none';
+            codeInput.value = '';
+        }
+
+        // Allow Enter key to verify
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('codeInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    verifyCode();
+                }
+            });
+        });
+
+        // Random status flicker effect
+        setInterval(() => {
+            const statusEl = document.getElementById('status');
+            if (statusEl.textContent === 'OPERATIONAL') {
+                statusEl.style.opacity = '0.7';
+                setTimeout(() => {
+                    statusEl.style.opacity = '1';
+                }, 100);
+            }
+        }, 5000);
+
+        // Console message
+        console.log('%c⚡ QUANTUM LIFT SYSTEM ONLINE ⚡', 'color: #0ff; font-size: 20px; font-weight: bold;');
+    </script>
+</body>
+</html>

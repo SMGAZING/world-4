@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚧 Under Construction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f3460 100%);
+            color: #ff9800;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated Grid */
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(255, 152, 0, 0.05) 25%, rgba(255, 152, 0, 0.05) 26%, transparent 27%),
+                linear-gradient(90deg, transparent 24%, rgba(255, 152, 0, 0.05) 25%, rgba(255, 152, 0, 0.05) 26%, transparent 27%);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+
+        /* Construction Stripes */
+        .construction-stripes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 40px,
+                rgba(255, 152, 0, 0.1) 40px,
+                rgba(255, 152, 0, 0.1) 80px
+            );
+            animation: stripeMove 30s linear infinite;
+        }
+
+        @keyframes stripeMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 80px 80px; }
+        }
+
+        /* Main Container */
+        .construction-container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 4px solid #ff9800;
+            border-radius: 20px;
+            padding: 4rem 3rem;
+            box-shadow: 
+                0 0 60px rgba(255, 152, 0, 0.6),
+                inset 0 0 60px rgba(255, 152, 0, 0.1);
+            animation: containerPulse 3s ease-in-out infinite;
+            text-align: center;
+        }
+
+        @keyframes containerPulse {
+            0%, 100% { 
+                box-shadow: 0 0 60px rgba(255, 152, 0, 0.6), inset 0 0 60px rgba(255, 152, 0, 0.1);
+            }
+            50% { 
+                box-shadow: 0 0 100px rgba(255, 152, 0, 0.9), inset 0 0 100px rgba(255, 152, 0, 0.2);
+            }
+        }
+
+        /* Construction Icon */
+        .construction-icon {
+            font-size: 8rem;
+            margin-bottom: 2rem;
+            animation: iconBounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px #ff9800);
+        }
+
+        @keyframes iconBounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* Title */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 
+                0 0 20px #ff9800,
+                0 0 40px #ff9800,
+                0 0 60px #ff9800;
+            animation: titleGlow 2s ease-in-out infinite;
+            letter-spacing: 5px;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 0 0 20px #ff9800, 0 0 40px #ff9800, 0 0 60px #ff9800;
+            }
+            50% { 
+                text-shadow: 0 0 30px #ff9800, 0 0 60px #ff9800, 0 0 90px #ff9800;
+            }
+        }
+
+        /* Message Box */
+        .message-box {
+            background: rgba(255, 152, 0, 0.1);
+            border: 3px solid #ff9800;
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .message-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 152, 0, 0.3), transparent);
+            animation: sweep 3s linear infinite;
+        }
+
+        @keyframes sweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .message-text {
+            font-size: 2rem;
+            line-height: 1.8;
+            text-shadow: 0 0 10px #ff9800;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin: 3rem 0;
+        }
+
+        .progress-label {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #ffb74d;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ff9800;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff9800, #ffb74d, #ff9800);
+            background-size: 200% 100%;
+            animation: progressMove 2s linear infinite, progressGrow 10s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.8);
+            position: relative;
+        }
+
+        @keyframes progressMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        @keyframes progressGrow {
+            0%, 100% { width: 45%; }
+            50% { width: 75%; }
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shine 1.5s linear infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-percentage {
+            margin-top: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff9800;
+            text-shadow: 0 0 10px #ff9800;
+        }
+
+        /* Status Info */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .status-item {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ff9800;
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .status-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 152, 0, 0.5);
+        }
+
+        .status-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-label {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff9800;
+        }
+
+        /* Warning Bars */
+        .warning-bars {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .warning-bar {
+            width: 60px;
+            height: 10px;
+            background: rgba(255, 152, 0, 0.3);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warning-bar::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ff9800;
+            animation: barPulse 1.5s ease-in-out infinite;
+        }
+
+        .warning-bar:nth-child(2)::after { animation-delay: 0.2s; }
+        .warning-bar:nth-child(3)::after { animation-delay: 0.4s; }
+        .warning-bar:nth-child(4)::after { animation-delay: 0.6s; }
+        .warning-bar:nth-child(5)::after { animation-delay: 0.8s; }
+
+        @keyframes barPulse {
+            0%, 100% { transform: scaleX(0); }
+            50% { transform: scaleX(1); }
+        }
+
+        /* Coming Soon Badge */
+        .coming-soon {
+            display: inline-block;
+            background: linear-gradient(45deg, #0ff, #0f0);
+            color: #000;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin: 2rem 0;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+            animation: comingSoonPulse 2s ease-in-out infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes comingSoonPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #ff9800;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff9800;
+            animation: particleFloat 20s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 4px solid #ff9800;
+        }
+
+        .corner.top-left {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner.top-right {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .construction-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .construction-icon {
+                font-size: 5rem;
+            }
+
+            .message-text {
+                font-size: 1.5rem;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="construction-stripes"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="construction-container">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="construction-icon">🚧</div>
+        
+        <h1>UNDER CONSTRUCTION</h1>
+
+        <div class="message-box">
+            <p class="message-text">
+                THIS AREA IS CURRENTLY<br>
+                UNDER CONSTRUCTION
+            </p>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-label">⚙️ CONSTRUCTION PROGRESS</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar"></div>
+            </div>
+            <div class="progress-percentage" id="percentage">65%</div>
+        </div>
+
+        <div class="status-grid">
+            <div class="status-item">
+                <div class="status-icon">👷</div>
+                <div class="status-label">Workers</div>
+                <div class="status-value">24/7</div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">⏱️</div>
+                <div class="status-label">ETA</div>
+                <div class="status-value">SOON</div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">🔧</div>
+                <div class="status-label">Status</div>
+                <div class="status-value">ACTIVE</div>
+            </div>
+        </div>
+
+        <div class="warning-bars">
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+        </div>
+
+        <div class="coming-soon">
+            ✨ COMING SOON ✨
+        </div>
+
+        <p style="color: #666; font-size: 0.9rem; margin-top: 2rem; font-style: italic;">
+            Thank you for your patience while we build something amazing!
+        </p>
+    </div>
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (Math.random() * 15 + 15) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Animate percentage
+        let percentage = 45;
+        setInterval(() => {
+            percentage = 45 + Math.floor(Math.random() * 30);
+            document.getElementById('percentage').textContent = percentage + '%';
+        }, 3000);
+
+        console.log('%c🚧 CONSTRUCTION ZONE - AREA UNDER DEVELOPMENT 🚧', 'color: #ff9800; font-size: 20px; font-weight: bold;');
+    </script>
+</body>
+</html>

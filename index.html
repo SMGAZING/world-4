@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Goku | Teleport Nexus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Rajdhani:wght@400;600&display=swap"
+          rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --surface: rgba(12, 18, 28, 0.85);
+            --neon: #39d1ff;
+            --accent: #9a6dff;
+            --glow: 0 0 18px rgba(57, 209, 255, 0.6);
+            --text: #f3f7ff;
+            --muted: #88a3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 20% 20%, rgba(154, 109, 255, 0.22), transparent 50%),
+                radial-gradient(circle at 80% 10%, rgba(57, 209, 255, 0.18), transparent 55%),
+                radial-gradient(circle at 50% 80%, rgba(154, 109, 255, 0.22), transparent 60%),
+                linear-gradient(130deg, #020712 0%, #050b18 33%, #0b1025 66%, #060a1d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 24px;
+        }
+
+        .scanlines::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.015) 0,
+                rgba(255, 255, 255, 0.015) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            mix-blend-mode: screen;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            width: min(1080px, 100%);
+            backdrop-filter: blur(12px);
+            background-color: var(--surface);
+            border: 1px solid rgba(57, 209, 255, 0.25);
+            border-radius: 24px;
+            padding: 48px 56px;
+            box-shadow: var(--glow);
+            overflow: hidden;
+        }
+
+        .container::after {
+            content: "";
+            position: absolute;
+            inset: -30% 35% auto -20%;
+            height: 120%;
+            background: linear-gradient(120deg, rgba(57, 209, 255, 0.2), rgba(154, 109, 255, 0));
+            filter: blur(40px);
+            z-index: 0;
+            animation: sweep 8s infinite linear;
+        }
+
+        @keyframes sweep {
+            from {
+                transform: translateX(-40%);
+            }
+            to {
+                transform: translateX(20%);
+            }
+        }
+
+        header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 36px;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.4rem, 4vw, 3.6rem);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--neon);
+            text-shadow: var(--glow);
+        }
+
+        h2 {
+            margin: 0;
+            font-weight: 500;
+            color: var(--muted);
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            text-transform: uppercase;
+            letter-spacing: 0.35em;
+        }
+
+        p {
+            margin: 0;
+            color: var(--muted);
+            max-width: 520px;
+            line-height: 1.6;
+        }
+
+        .grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 18px;
+        }
+
+        .node {
+            position: relative;
+            padding: 22px 20px;
+            border-radius: 16px;
+            background: rgba(5, 12, 26, 0.6);
+            border: 1px solid rgba(57, 209, 255, 0.18);
+            color: var(--text);
+            text-align: left;
+            text-decoration: none;
+            transition: transform 0.25s ease, border 0.25s ease, box-shadow 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .node::before {
+            content: attr(data-sector);
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            color: rgba(136, 163, 199, 0.7);
+        }
+
+        .node span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .node:hover,
+        .node:focus {
+            outline: none;
+            transform: translateY(-6px);
+            border-color: rgba(154, 109, 255, 0.6);
+            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(154, 109, 255, 0.45);
+        }
+
+        footer {
+            position: relative;
+            z-index: 1;
+            margin-top: 32px;
+            color: rgba(136, 163, 199, 0.7);
+            font-size: 0.9rem;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        @media (max-width: 720px) {
+            .container {
+                padding: 32px 24px 40px;
+            }
+
+            h1 {
+                text-align: center;
+            }
+
+            header {
+                align-items: center;
+                text-align: center;
+            }
+
+            .grid {
+                gap: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body class="scanlines">
+    <main class="container">
+        <header>
+            <h1>Teleport Nexus</h1>
+            <h2>Select destination node</h2>
+            <p>Synchronize with the Prime Goku grid and jump across the multiverse. Each node locks onto a unique
+                metropolitan sector. Initiate teleportation when ready.</p>
+        </header>
+
+        <section class="grid">
+            <a class="node" href="city-1.html" data-sector="Sector 01"><span>City 01</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 02"><span>City 02</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 03"><span>City 03</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 04"><span>City 04</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 05"><span>City 05</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 06"><span>City 06</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 07"><span>City 07</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 08"><span>City 08</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 09"><span>City 09</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 10"><span>City 10</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 11"><span>City 11</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 12"><span>City 12</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 13"><span>City 13</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 14"><span>City 14</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 15"><span>City 15</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 16"><span>City 16</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 17"><span>City 17</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 18"><span>City 18</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 19"><span>City 19</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 20"><span>City 20</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 21"><span>City 21</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 22"><span>City 22</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 23"><span>City 23</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 24"><span>City 24</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 25"><span>City 25</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 26"><span>City 26</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 27"><span>City 27</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 28"><span>City 28</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 29"><span>City 29</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 30"><span>City 30</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 31"><span>City 31</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 32"><span>City 32</span></a>
+            <a class="node" href="City-33.html" data-sector="Sector 33"><span>City 33</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 34"><span>City 34</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 35"><span>City 35</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 36"><span>City 36</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 37"><span>City 37</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 38"><span>City 38</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 39"><span>City 39</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 40"><span>City 40</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 41"><span>City 41</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 42"><span>City 42</span></a>
+            <a class="node" href="Cbuilding-1.html" data-sector="Sector 43"><span>City 43</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 44"><span>City 44</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 45"><span>City 45</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 46"><span>City 46</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 47"><span>City 47</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 48"><span>City 48</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 49"><span>City 49</span></a>
+            <a class="node" href="city const.html" data-sector="Sector 50"><span>City 50</span></a>
+        </section>
+
+        <footer>Prime Goku Hyperlink System</footer>
+    </main>
+</body>
+</html>

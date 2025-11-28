@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎫 Train Code Submission</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, 0.03) 25%, rgba(0, 255, 255, 0.03) 26%, transparent 27%),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, 0.03) 25%, rgba(0, 255, 255, 0.03) 26%, transparent 27%);
+            background-size: 50px 50px;
+        }
+
+        /* Scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 255, 0.05) 0px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            animation: scanMove 8s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(4px); }
+        }
+
+        /* Main Container */
+        .submit-container {
+            position: relative;
+            z-index: 10;
+            max-width: 700px;
+            width: 90%;
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #0ff;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 
+                0 0 60px rgba(0, 255, 255, 0.6),
+                inset 0 0 60px rgba(0, 255, 255, 0.1);
+            animation: containerPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes containerPulse {
+            0%, 100% { 
+                box-shadow: 0 0 60px rgba(0, 255, 255, 0.6), inset 0 0 60px rgba(0, 255, 255, 0.1);
+            }
+            50% { 
+                box-shadow: 0 0 100px rgba(0, 255, 255, 0.9), inset 0 0 100px rgba(0, 255, 255, 0.2);
+            }
+        }
+
+        /* Icon */
+        .submit-icon {
+            font-size: 5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            animation: iconFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px #0ff);
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Title */
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff; }
+            50% { text-shadow: 0 0 30px #0ff, 0 0 60px #0ff, 0 0 80px #0ff; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid #0ff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-label {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #0ff;
+            display: block;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.3rem;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0ff;
+            color: #0ff;
+            font-family: 'Courier New', monospace;
+            border-radius: 10px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .code-input:focus {
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            border-color: #0ff;
+            transform: scale(1.02);
+        }
+
+        .code-input::placeholder {
+            color: rgba(0, 255, 255, 0.3);
+            letter-spacing: 2px;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 1.5rem;
+            font-size: 1.3rem;
+            background: transparent;
+            border: 3px solid #0ff;
+            color: #0ff;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: bold;
+            border-radius: 15px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            background: rgba(0, 255, 0, 0.1);
+            border: 3px solid #0f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            animation: resultAppear 0.5s ease-out;
+        }
+
+        @keyframes resultAppear {
+            from { 
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-section.error {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: #f00;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .result-section.success .result-title {
+            color: #0f0;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .result-section.error .result-title {
+            color: #f00;
+            text-shadow: 0 0 10px #f00;
+        }
+
+        .reward-code {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .reward-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .reward-value {
+            font-size: 2rem;
+            color: #0f0;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px #0f0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result-message {
+            text-align: center;
+            color: #aaa;
+            line-height: 1.8;
+            margin-top: 1rem;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-box p {
+            color: #aaa;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #0ff;
+            border-radius: 50%;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #0ff;
+        }
+
+        .corner.top-left {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner.top-right {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner.bottom-left {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner.bottom-right {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .submit-container {
+                padding: 2rem 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .submit-icon {
+                font-size: 3rem;
+            }
+
+            .code-input {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="scanlines"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="submit-container">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="submit-icon">🎫</div>
+        <h1>CODE SUBMISSION</h1>
+        <p class="subtitle">Enter your train access code to receive your reward</p>
+
+        <div class="input-section">
+            <label class="input-label">🔐 ENTER TRAIN CODE:</label>
+            <input 
+                type="text" 
+                id="codeInput" 
+                class="code-input" 
+                placeholder="XX-0000-XXXX"
+                autocomplete="off"
+            >
+        </div>
+
+        <button class="submit-btn" onclick="submitCode()">
+            ✓ SUBMIT CODE
+        </button>
+
+        <div id="resultSection" class="result-section">
+            <h2 class="result-title" id="resultTitle">✓ CODE ACCEPTED!</h2>
+            <div class="reward-code">
+                <div class="reward-label">YOUR REWARD CODE:</div>
+                <div class="reward-value" id="rewardCode">XXXX-XXXX-XXXX</div>
+            </div>
+            <p class="result-message" id="resultMessage">
+                Congratulations! Use this code to unlock special features.
+            </p>
+        </div>
+
+        <div class="info-box">
+            <p>
+                💡 <strong style="color: #0ff;">Hint:</strong> Train codes can be found at Kundan Station. 
+                Each valid train code unlocks a unique reward code that can be used throughout the game.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Valid codes
+        const validCodes = [
+            'LX-7829-ALPHA',
+            'QR-4561-BETA',
+            'PX-9203-GAMMA',
+            'DX-3147-DELTA'
+        ];
+
+        // Track submitted codes
+        let submittedCodes = [];
+
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Submit code function
+        function submitCode() {
+            const input = document.getElementById('codeInput');
+            const code = input.value.trim().toUpperCase();
+            const resultSection = document.getElementById('resultSection');
+            const resultTitle = document.getElementById('resultTitle');
+            const rewardCode = document.getElementById('rewardCode');
+            const resultMessage = document.getElementById('resultMessage');
+
+            if (code === '') {
+                alert('⚠️ Please enter a code!');
+                return;
+            }
+
+            // Check if code is valid
+            if (validCodes.includes(code)) {
+                // Check if already submitted
+                if (submittedCodes.includes(code)) {
+                    resultSection.className = 'result-section error';
+                    resultSection.style.display = 'block';
+                    resultTitle.textContent = '⚠️ CODE ALREADY USED';
+                    resultMessage.textContent = 'You have already submitted this code. Please enter a different train code.';
+                    
+                    input.style.borderColor = '#ffa500';
+                    input.style.color = '#ffa500';
+                    
+                    setTimeout(() => {
+                        input.style.borderColor = '#0ff';
+                        input.style.color = '#0ff';
+                    }, 2000);
+                    
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    return;
+                }
+
+                // Add to submitted codes
+                submittedCodes.push(code);
+                
+                // Check if all codes submitted
+                if (submittedCodes.length === 4) {
+                    // All codes submitted - show reward!
+                    resultSection.className = 'result-section success';
+                    resultSection.style.display = 'block';
+                    resultTitle.textContent = '🎉 ALL CODES COLLECTED!';
+                    rewardCode.textContent = 'MASTER-TRAIN-KEY';
+                    resultMessage.textContent = 'Congratulations! You have submitted all 4 train codes. Here is your master reward code!';
+                    
+                    input.style.borderColor = '#0f0';
+                    input.style.color = '#0f0';
+                    
+                    // Show alert with reward message
+                    setTimeout(() => {
+                        alert('Tell your mentor the code "give5k"');
+                    }, 1000);
+                } else {
+                    // Code accepted but need more
+                    const remaining = 4 - submittedCodes.length;
+                    resultSection.className = 'result-section success';
+                    resultSection.style.display = 'block';
+                    resultTitle.textContent = '✓ CODE ACCEPTED!';
+                    resultMessage.textContent = `Code verified! You need ${remaining} more code${remaining > 1 ? 's' : ''} to unlock the reward. (${submittedCodes.length}/4 collected)`;
+                    
+                    // Hide reward code section when not all codes collected
+                    document.querySelector('.reward-code').style.display = 'none';
+                    
+                    input.style.borderColor = '#0f0';
+                    input.style.color = '#0f0';
+                }
+            } else {
+                // Invalid code
+                resultSection.className = 'result-section error';
+                resultSection.style.display = 'block';
+                resultTitle.textContent = '✗ INVALID CODE';
+                resultMessage.textContent = 'The code you entered is not valid. Please check Kundan Station for valid train codes.';
+                
+                // Visual feedback
+                input.style.borderColor = '#f00';
+                input.style.color = '#f00';
+                
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    input.style.borderColor = '#0ff';
+                    input.style.color = '#0ff';
+                }, 2000);
+            }
+
+            // Clear input
+            input.value = '';
+            
+            // Scroll to result
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Enter key to submit
+        document.getElementById('codeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitCode();
+            }
+        });
+
+        // Input formatting
+        document.getElementById('codeInput').addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase('"Tell your mentor code"Give5k"');
+        });
+
+        console.log('%c🎫 CODE SUBMISSION SYSTEM ONLINE 🎫', 'color: #0ff; font-size: 20px; font-weight: bold;');
+        console.log('%cNeed all 4 codes to unlock reward!', 'color: #0ff; font-size: 12px;');
+    </script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 City-33 | Restricted Zone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a0033 0%, #2d0052 50%, #4a0080 100%);
+            color: #b19cd9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 2rem 0;
+        }
+
+        /* Purple Glow Background */
+        .purple-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(138, 43, 226, 0.2), transparent 70%);
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(138, 43, 226, 0.05) 25%, rgba(138, 43, 226, 0.05) 26%, transparent 27%),
+                linear-gradient(90deg, transparent 24%, rgba(138, 43, 226, 0.05) 25%, rgba(138, 43, 226, 0.05) 26%, transparent 27%);
+            background-size: 50px 50px;
+        }
+
+        /* Warning Stripes */
+        .warning-stripes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 50px,
+                rgba(138, 43, 226, 0.1) 50px,
+                rgba(138, 43, 226, 0.1) 100px
+            );
+            animation: stripeMove 30s linear infinite;
+        }
+
+        @keyframes stripeMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
+        }
+
+        /* Main Container */
+        .restricted-container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            width: 90%;
+            background: rgba(0, 0, 0, 0.95);
+            border: 4px solid #8a2be2;
+            border-radius: 20px;
+            padding: 4rem 3rem;
+            box-shadow: 
+                0 0 80px rgba(138, 43, 226, 0.8),
+                inset 0 0 80px rgba(138, 43, 226, 0.2);
+            animation: containerPulse 3s ease-in-out infinite;
+            text-align: center;
+        }
+
+        @keyframes containerPulse {
+            0%, 100% { 
+                box-shadow: 0 0 80px rgba(138, 43, 226, 0.8), inset 0 0 80px rgba(138, 43, 226, 0.2);
+                border-color: #8a2be2;
+            }
+            50% { 
+                box-shadow: 0 0 120px rgba(138, 43, 226, 1), inset 0 0 120px rgba(138, 43, 226, 0.3);
+                border-color: #9d4edd;
+            }
+        }
+
+        /* Warning Icon */
+        .warning-icon {
+            font-size: 8rem;
+            margin-bottom: 2rem;
+            animation: warningPulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px #8a2be2);
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        /* City Title */
+        .city-title {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px #8a2be2;
+            letter-spacing: 5px;
+        }
+
+        /* Main Title */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 
+                0 0 20px #8a2be2,
+                0 0 40px #8a2be2,
+                0 0 60px #8a2be2;
+            animation: titleGlow 2s ease-in-out infinite;
+            letter-spacing: 4px;
+            color: #b19cd9;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 0 0 20px #8a2be2, 0 0 40px #8a2be2, 0 0 60px #8a2be2;
+            }
+            50% { 
+                text-shadow: 0 0 30px #8a2be2, 0 0 60px #8a2be2, 0 0 90px #8a2be2;
+            }
+        }
+
+        /* Restricted Message */
+        .restricted-message {
+            background: rgba(138, 43, 226, 0.1);
+            border: 3px solid #8a2be2;
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .restricted-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(138, 43, 226, 0.3), transparent);
+            animation: sweep 3s linear infinite;
+        }
+
+        @keyframes sweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .message-text {
+            font-size: 2rem;
+            line-height: 1.8;
+            text-shadow: 0 0 10px #8a2be2;
+            position: relative;
+            z-index: 1;
+            color: #b19cd9;
+        }
+
+        /* Rescue Badge */
+        .rescue-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #8a2be2, #9d4edd);
+            color: #fff;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 0 40px rgba(138, 43, 226, 0.8);
+            animation: badgePulse 2s ease-in-out infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Access Requirements */
+        .access-requirements {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #8a2be2;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .access-requirements h2 {
+            font-size: 1.8rem;
+            color: #b19cd9;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 10px #8a2be2;
+            text-align: center;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(138, 43, 226, 0.05);
+            border-left: 4px solid #8a2be2;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .requirement-item:hover {
+            transform: translateX(10px);
+            background: rgba(138, 43, 226, 0.15);
+        }
+
+        .requirement-icon {
+            font-size: 2rem;
+        }
+
+        .requirement-text {
+            font-size: 1.1rem;
+            color: #aaa;
+        }
+
+        /* Security Level */
+        .security-level {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #8a2be2;
+            border-radius: 10px;
+        }
+
+        .security-label {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+        }
+
+        .security-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #8a2be2;
+            text-shadow: 0 0 20px #8a2be2;
+        }
+
+        /* Warning Bars */
+        .warning-bars {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .warning-bar {
+            width: 60px;
+            height: 10px;
+            background: rgba(138, 43, 226, 0.3);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warning-bar::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #8a2be2;
+            animation: barPulse 1.5s ease-in-out infinite;
+        }
+
+        .warning-bar:nth-child(2)::after { animation-delay: 0.2s; }
+        .warning-bar:nth-child(3)::after { animation-delay: 0.4s; }
+        .warning-bar:nth-child(4)::after { animation-delay: 0.6s; }
+        .warning-bar:nth-child(5)::after { animation-delay: 0.8s; }
+
+        @keyframes barPulse {
+            0%, 100% { transform: scaleX(0); }
+            50% { transform: scaleX(1); }
+        }
+
+        /* Danger Lines */
+        .danger-lines {
+            margin: 2rem 0;
+        }
+
+        .danger-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            font-size: 1.2rem;
+            color: #b19cd9;
+        }
+
+        .danger-icon {
+            font-size: 1.5rem;
+            animation: iconBlink 1s ease-in-out infinite;
+        }
+
+        @keyframes iconBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Corner Decorations */
+        .corner {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 4px solid #8a2be2;
+        }
+
+        .corner.top-left {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner.top-right {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #8a2be2;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #8a2be2;
+            animation: particleFloat 20s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .restricted-container {
+                padding: 2rem 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .warning-icon {
+                font-size: 5rem;
+            }
+
+            .message-text {
+                font-size: 1.5rem;
+            }
+
+            .rescue-badge {
+                font-size: 1.2rem;
+                padding: 0.8rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="purple-glow"></div>
+    <div class="grid-bg"></div>
+    <div class="warning-stripes"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="restricted-container">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="warning-icon">🚨</div>
+        
+        <div class="city-title">CITY-33</div>
+        <h1>RESTRICTED ZONE</h1>
+
+        <div class="restricted-message">
+            <p class="message-text">
+                RESCUE WORKERS<br>
+                ONLY
+            </p>
+        </div>
+
+        <div class="rescue-badge">
+            🚑 AUTHORIZED PERSONNEL ONLY
+        </div>
+
+        <div class="security-level">
+            <div class="security-label">SECURITY CLEARANCE REQUIRED</div>
+            <div class="security-value">LEVEL 5 - EMERGENCY</div>
+        </div>
+
+        <div class="access-requirements">
+            <h2>⚠️ ACCESS REQUIREMENTS</h2>
+            <div class="requirement-item">
+                <span class="requirement-icon">🆔</span>
+                <span class="requirement-text">Rescue Worker Identification Badge</span>
+            </div>
+            <div class="requirement-item">
+                <span class="requirement-icon">🚑</span>
+                <span class="requirement-text">Emergency Response Certification</span>
+            </div>
+            <div class="requirement-item">
+                <span class="requirement-icon">🔐</span>
+                <span class="requirement-text">Level 5 Security Clearance</span>
+            </div>
+            <div class="requirement-item">
+                <span class="requirement-icon">📋</span>
+                <span class="requirement-text">Active Mission Authorization</span>
+            </div>
+        </div>
+
+        <div class="warning-bars">
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+            <div class="warning-bar"></div>
+        </div>
+
+        <div class="danger-lines">
+            <div class="danger-line">
+                <span class="danger-icon">⚠️</span>
+                <span>HAZARDOUS AREA - EXTREME CAUTION</span>
+                <span class="danger-icon">⚠️</span>
+            </div>
+            <div class="danger-line">
+                <span class="danger-icon">☢️</span>
+                <span>CONTAMINATION RISK - PPE REQUIRED</span>
+                <span class="danger-icon">☢️</span>
+            </div>
+            <div class="danger-line">
+                <span class="danger-icon">🚫</span>
+                <span>UNAUTHORIZED ACCESS PROHIBITED</span>
+                <span class="danger-icon">🚫</span>
+            </div>
+        </div>
+
+        <p style="color: #666; font-size: 0.9rem; margin-top: 2rem; font-style: italic;">
+            Emergency Contact: Rescue Command Center - Code Red Protocol Active
+        </p>
+    </div>
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (Math.random() * 15 + 15) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        console.log('%c🚨 CITY-33 RESTRICTED ZONE - RESCUE WORKERS ONLY 🚨', 'color: #8a2be2; font-size: 20px; font-weight: bold;');
+    </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITY-1 | Teleportation Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00d4ff, #5b9bd5, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            margin-bottom: 10px;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            color: #b0c4de;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .city-view {
+            position: relative;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .city-view img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .city-view:hover img {
+            transform: scale(1.02);
+        }
+
+        .teleport-panel {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 900px;
+            overflow-y: auto;
+        }
+
+        .teleport-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .teleport-panel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .teleport-panel::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00d4ff, #5b9bd5);
+            border-radius: 10px;
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .button-group {
+            margin-bottom: 25px;
+        }
+
+        .button-group-title {
+            font-size: 0.9rem;
+            color: #b0c4de;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            padding-left: 5px;
+        }
+
+        .teleport-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .teleport-btn {
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(91, 155, 213, 0.2));
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            text-transform: capitalize;
+        }
+
+        .teleport-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .teleport-btn:hover::before {
+            left: 100%;
+        }
+
+        .teleport-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.4), rgba(91, 155, 213, 0.4));
+            border-color: #00d4ff;
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .teleport-btn:active {
+            transform: translateX(3px) scale(0.98);
+        }
+
+        .teleport-btn.special {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+            border-color: #ffd700;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .teleport-btn.special:hover {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.5), rgba(255, 165, 0, 0.5));
+            box-shadow: 0 5px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .teleport-btn.road {
+            background: linear-gradient(135deg, rgba(128, 128, 128, 0.3), rgba(169, 169, 169, 0.3));
+            border-color: #a0a0a0;
+        }
+
+        .teleport-btn.road:hover {
+            background: linear-gradient(135deg, rgba(128, 128, 128, 0.5), rgba(169, 169, 169, 0.5));
+            box-shadow: 0 5px 20px rgba(160, 160, 160, 0.4);
+        }
+
+        .teleport-btn.airship {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.3), rgba(75, 0, 130, 0.3));
+            border-color: #8a2be2;
+        }
+
+        .teleport-btn.airship:hover {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.5), rgba(75, 0, 130, 0.5));
+            box-shadow: 0 5px 20px rgba(138, 43, 226, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .teleport-btn::after {
+            content: '→';
+            position: absolute;
+            right: 15px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .teleport-btn:hover::after {
+            opacity: 1;
+            right: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .teleport-panel {
+                max-height: none;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .teleport-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .teleport-btn {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(0, 212, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🌆 Building-5</h1>
+            <p class="subtitle">tap to learn more</p>
+        </div>
+
+        <div class="main-content">
+            <div class="city-view">
+                <img src="building-5.png" alt="City-1 Overview">
+            </div>
+
+            <div class="teleport-panel">
+                <h2 class="panel-title">📍 Tap Hub</h2>
+                
+                <div class="button-group">
+                    <div class="button-group-title"> NPC's</div>
+                    <div class="teleport-buttons">
+                        <a href="#" class="teleport-btn" id="npcLooker">Npc-1</a>
+                        <a href="#" class="teleport-btn" id="npc2">Npc 2</a>
+                        <a href="#" class="teleport-btn" id="npc3">Npc 3</a>
+                        <a href="#" class="teleport-btn" id="npc4">Npc 4</a>
+                        <a href="#" class="teleport-btn" id="npctourist">Npc-5</a>
+                     
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <div class="button-group-title">Systems</div>
+                    <div class="teleport-buttons">
+                        <a href="#" class="teleport-btn road" id="vip">Vip-System</a>
+                         <a href="-train submit.html" class="teleport-btn road" id="system">Systems</a>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <div class="button-group-title">Trains</div>
+                    <div class="teleport-buttons">
+                        <a href="#" class="teleport-btn airship" id="vip2">VIP-Train</a>
+                        <a href="city-1.html" class="teleport-btn airship">Train-1</a>
+                        <a href="#" class="teleport-btn airship" id="t1">Train-2</a>
+                    </div>
+                </div>
+
+              
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles effect
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize particles on page load
+        createParticles();
+
+        // Add click sound effect (optional - can be removed if not needed)
+        document.querySelectorAll('.teleport-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // Add ripple effect
+                const ripple = document.createElement('span');
+                ripple.style.position = 'absolute';
+                ripple.style.borderRadius = '50%';
+                ripple.style.background = 'rgba(255, 255, 255, 0.6)';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.animation = 'ripple 0.6s ease-out';
+                ripple.style.left = '50%';
+                ripple.style.top = '50%';
+                ripple.style.width = '20px';
+                ripple.style.height = '20px';
+                ripple.style.marginLeft = '-10px';
+                ripple.style.marginTop = '-10px';
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // NPC Looker click event
+        document.getElementById('npcLooker').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 1 says: "The Trains Are super fast "');
+        });
+         document.getElementById('npc2').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 2 says: "Every day any one of the trains is full and one is free I dont Know why?"');
+        });
+           document.getElementById('npc3').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 3 says: "Hmm I really wanted a car to enter the road"');
+        });
+           document.getElementById('npc4').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 4 says: "My Father is a rescue worker In the dangorous city 33"');
+        });
+           document.getElementById('npctourist').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 NPC 5 says: "Hey did you bring them Go to the train system and Sumbit there"');
+        }); 
+            document.getElementById('vip').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 VIP System says: "Only vip can access this system"');
+        }); 
+                document.getElementById('vip2').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 VIP Train says: "Only vip can access this train"');
+        }); 
+                 document.getElementById('t1').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('👀 Train-2 says: "Train is full"');
+        }); 
+    </script>
+````````</body>
+</html>

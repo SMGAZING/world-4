@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏃 Cyber Treadmill Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f3460 100%);
+            color: #0ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, 0.03) 25%, rgba(0, 255, 255, 0.03) 26%, transparent 27%),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, 0.03) 25%, rgba(0, 255, 255, 0.03) 26%, transparent 27%);
+            background-size: 50px 50px;
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            width: 90%;
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #0ff;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 0 60px rgba(0, 255, 255, 0.6);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px #0ff;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #0ff; }
+            50% { text-shadow: 0 0 40px #0ff, 0 0 60px #0ff; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        /* Stats Display */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #0ff;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff;
+        }
+
+        /* Treadmill Track */
+        .treadmill-track {
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #0ff;
+            border-radius: 15px;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .track-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                180deg,
+                transparent,
+                transparent 30px,
+                rgba(0, 255, 255, 0.2) 30px,
+                rgba(0, 255, 255, 0.2) 35px
+            );
+            animation: trackMove 1s linear infinite;
+        }
+
+        @keyframes trackMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(35px); }
+        }
+
+        .track-lines.paused {
+            animation-play-state: paused;
+        }
+
+        /* Runner */
+        .runner {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 4rem;
+            z-index: 10;
+            animation: runAnimation 0.5s steps(2) infinite;
+            filter: drop-shadow(0 0 10px #0ff);
+        }
+
+        @keyframes runAnimation {
+            0% { content: '🏃'; }
+            50% { content: '🏃‍♂️'; }
+        }
+
+        .runner.paused {
+            animation-play-state: paused;
+        }
+
+        /* Obstacles */
+        .obstacle {
+            position: absolute;
+            font-size: 3rem;
+            animation: obstacleMove 3s linear;
+            z-index: 5;
+        }
+
+        @keyframes obstacleMove {
+            0% { top: -50px; }
+            100% { top: 350px; }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            background: transparent;
+            border: 3px solid #0ff;
+            color: #0ff;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-start {
+            border-color: #0f0;
+            color: #0f0;
+        }
+
+        .btn-start:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .btn-stop {
+            border-color: #f00;
+            color: #f00;
+        }
+
+        .btn-stop:hover {
+            background: rgba(255, 0, 0, 0.2);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        /* Instructions */
+        .instructions {
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid #0ff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #0ff;
+            margin-bottom: 1rem;
+        }
+
+        .instructions p {
+            color: #aaa;
+            line-height: 1.8;
+            margin: 0.5rem 0;
+        }
+
+        /* Game Over */
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #f00;
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 0 60px rgba(255, 0, 0, 0.6);
+        }
+
+        .game-over h2 {
+            font-size: 3rem;
+            color: #f00;
+            text-shadow: 0 0 20px #f00;
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-size: 2rem;
+            color: #0ff;
+            margin: 1rem 0;
+        }
+
+        /* Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #0ff;
+            border-radius: 50%;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .runner {
+                font-size: 3rem;
+            }
+
+            .obstacle {
+                font-size: 2rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="game-container">
+        <h1>🏃 CYBER TREADMILL</h1>
+        <p class="subtitle">Dodge obstacles and run as Fast as you can!</p>
+
+        <div class="stats-panel">
+            <div class="stat-box">
+                <div class="stat-label">Distance</div>
+                <div class="stat-value" id="distance">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Speed</div>
+                <div class="stat-value" id="speed">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Score</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Lives</div>
+                <div class="stat-value" id="lives">❤️❤️❤️</div>
+            </div>
+        </div>
+
+        <div class="treadmill-track" id="track">
+            <div class="track-lines" id="trackLines"></div>
+            <div class="runner" id="runner">🏃</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-start" onclick="startGame()">▶️ START</button>
+            <button class="btn" onclick="moveLeft()">⬅️ LEFT</button>
+            <button class="btn" onclick="moveRight()">➡️ RIGHT</button>
+            <button class="btn btn-stop" onclick="stopGame()">⏹️ STOP</button>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 HOW TO USE</h3>
+            <p>🎯 Click START to begin running</p>
+            <p>⬅️➡️ Use LEFT/RIGHT buttons or Arrow Keys to dodge obstacles</p>
+            <p>⚠️ Avoid hitting obstacles - you have 3 lives!</p>
+            <p>🏆 Run as Fast as you can to get a high score!</p>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>GAME OVER!</h2>
+            <div class="final-score">Final Score: <span id="finalScore">0</span></div>
+            <div class="final-score">Distance: <span id="finalDistance">0</span>m</div>
+            <button class="btn btn-start" onclick="restartGame()">🔄 Use Again</button>
+        </div>
+    </div>
+
+    <script>
+        let gameRunning = false;
+        let distance = 0;
+        let speed = 5;
+        let score = 0;
+        let lives = 3;
+        let runnerPosition = 50; // percentage
+        let obstacleInterval;
+        let gameInterval;
+
+        const track = document.getElementById('track');
+        const runner = document.getElementById('runner');
+        const trackLines = document.getElementById('trackLines');
+
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Start game
+        function startGame() {
+            if (gameRunning) return;
+            
+            gameRunning = true;
+            document.getElementById('gameOver').style.display = 'none';
+            trackLines.classList.remove('paused');
+            runner.classList.remove('paused');
+            
+            // Game loop
+            gameInterval = setInterval(() => {
+                distance += speed;
+                score += Math.floor(speed);
+                
+                // Increase speed gradually
+                if (distance % 100 === 0) {
+                    speed += 0.5;
+                }
+                
+                updateStats();
+            }, 100);
+            
+            // Spawn obstacles
+            obstacleInterval = setInterval(() => {
+                spawnObstacle();
+            }, 2000);
+        }
+
+        // Stop game
+        function stopGame() {
+            gameRunning = false;
+            trackLines.classList.add('paused');
+            runner.classList.add('paused');
+            clearInterval(gameInterval);
+            clearInterval(obstacleInterval);
+        }
+
+        // Move runner
+        function moveLeft() {
+            if (!gameRunning) return;
+            runnerPosition = Math.max(20, runnerPosition - 15);
+            runner.style.left = runnerPosition + '%';
+        }
+
+        function moveRight() {
+            if (!gameRunning) return;
+            runnerPosition = Math.min(80, runnerPosition + 15);
+            runner.style.left = runnerPosition + '%';
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') moveLeft();
+            if (e.key === 'ArrowRight') moveRight();
+            if (e.key === ' ') {
+                if (!gameRunning) startGame();
+            }
+        });
+
+        // Spawn obstacle
+        function spawnObstacle() {
+            const obstacle = document.createElement('div');
+            obstacle.className = 'obstacle';
+            
+            const obstacles = ['🚧', '⚠️', '🔥', '⚡', '💀'];
+            obstacle.textContent = obstacles[Math.floor(Math.random() * obstacles.length)];
+            
+            const positions = [20, 35, 50, 65, 80];
+            const randomPos = positions[Math.floor(Math.random() * positions.length)];
+            obstacle.style.left = randomPos + '%';
+            
+            track.appendChild(obstacle);
+            
+            // Check collision
+            const collisionCheck = setInterval(() => {
+                const obstacleRect = obstacle.getBoundingClientRect();
+                const runnerRect = runner.getBoundingClientRect();
+                
+                if (
+                    obstacleRect.left < runnerRect.right &&
+                    obstacleRect.right > runnerRect.left &&
+                    obstacleRect.top < runnerRect.bottom &&
+                    obstacleRect.bottom > runnerRect.top
+                ) {
+                    // Collision!
+                    lives--;
+                    updateStats();
+                    obstacle.remove();
+                    clearInterval(collisionCheck);
+                    
+                    if (lives <= 0) {
+                        endGame();
+                    }
+                }
+            }, 50);
+            
+            // Remove obstacle after animation
+            setTimeout(() => {
+                obstacle.remove();
+                clearInterval(collisionCheck);
+            }, 3000);
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('distance').textContent = Math.floor(distance) + 'm';
+            document.getElementById('speed').textContent = speed.toFixed(1) + 'x';
+            document.getElementById('score').textContent = score;
+            
+            const hearts = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+            document.getElementById('lives').textContent = hearts;
+        }
+
+        // End game
+        function endGame() {
+            stopGame();
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalDistance').textContent = Math.floor(distance);
+            document.getElementById('gameOver').style.display = 'block';
+        }
+
+        // Restart game
+        function restartGame() {
+            distance = 0;
+            speed = 5;
+            score = 0;
+            lives = 3;
+            runnerPosition = 50;
+            runner.style.left = '50%';
+            
+            // Remove all obstacles
+            document.querySelectorAll('.obstacle').forEach(obs => obs.remove());
+            
+            updateStats();
+            startGame();
+        }
+
+        console.log('%c🏃 CYBER TREADMILL GAME LOADED 🏃', 'color: #0ff; font-size: 20px; font-weight: bold;');
+    </script>
+</body>
+</html>
